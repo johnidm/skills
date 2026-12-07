@@ -112,6 +112,16 @@ Reviews code changes for correctness bugs, security issues, and maintainability 
 npx skills add johnidm/skills --skill iw2-review-code
 ```
 
+### `iw2-test-responsive`
+
+Inspects a web project, discovers its pages/routes, and runs automated browser tests across mobile device profiles (iPhone SE, iPhone 14 Pro, Pixel 7, Galaxy S8, iPad Mini) to find horizontal overflow, broken layout and components, and non-working navigation, menus, forms, and interactive elements. Reuses the project's existing browser-testing tool when present and otherwise falls back to Playwright via `npx`, captures screenshots of failing pages, and generates a report with suggested fixes. Does not modify application code.
+
+**Use when:** the user runs `/test-responsive`, `/iw2-test-responsive`, or asks to test, audit, or check mobile responsiveness, responsive layout, or how pages render on phones.
+
+```bash
+npx skills add johnidm/skills --skill iw2-test-responsive
+```
+
 ### `iw2-tour-code`
 
 Explains how a repository or feature works by tracing a real request, command, or event through the code, stop by stop, with file and line references. Produces a flow map, the data and side effects at each stop, where to change things, and non-obvious gotchas. Read-only.
