@@ -56,9 +56,15 @@ npx skills add johnidm/skills --list
 
 **Update after upstream changes**
 
+Update only the skills from this repository, leaving skills from other sources untouched. `--discover` also installs skills added to the repository since your last install:
+
 ```bash
-npx skills update
+npx skills update -g --source johnidm/skills --discover
 ```
+
+Drop `-g` if you installed the skills at project level instead of globally. To update every installed skill from all sources, run `npx skills update`.
+
+Restart your agent afterward so it picks up new or changed skills.
 
 ## Available Skills
 
