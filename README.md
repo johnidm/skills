@@ -72,6 +72,16 @@ Included as a sample skill to demonstrate how skills in this repo are structured
 npx skills add johnidm/skills --skill iw2-about-me
 ```
 
+### `iw2-audit-app`
+
+Audits an entire codebase with five agents working in parallel — security, accessibility and UI, automated test coverage, code quality, and dependencies — then consolidates their findings into a single deduplicated report, prioritized by severity and impact, with file references and a short, actionable list of recommended fixes. Fully read-only: does not modify code, tests, or dependencies.
+
+**Use when:** the user runs `/audit-app`, `/iw2-audit-app`, or asks for a full codebase audit, application review, health check, or prioritized action plan.
+
+```bash
+npx skills add johnidm/skills --skill iw2-audit-app
+```
+
 ### `iw2-commit`
 
 Commits the current working-tree changes as logically grouped Conventional Commits. Inspects the diff, groups changes by concern, stages explicit paths, and writes clear commit messages — without pushing or opening a PR.
