@@ -1,97 +1,111 @@
 ---
 name: iw2-test-responsive
 description: >-
-  Inspects a web project, discovers its pages/routes, and runs automated
-  browser tests across mobile device profiles to find layout breakage, visual
-  inconsistencies, horizontal overflow, broken components, and non-working
-  navigation, menus, forms, or interactive elements. Reuses the project's
-  existing browser-testing tool when present and otherwise falls back to
-  Playwright via npx; captures screenshots of failing pages and generates a
-  report with suggested fixes. It does not modify application code. Use when
-  the user runs /iw2-test-responsive or /test-responsive, or asks to test,
-  audit, or check mobile responsiveness, responsive layout, or how pages render
-  on phones.
+  Inspects a web project, discovers its pages/routes, and checks each one in a
+  browser at mobile screen sizes to find layout breakage, horizontal overflow,
+  broken images, small tap targets, and non-working menus or forms. Uses the
+  available browser tool or the project's existing Playwright install,
+  screenshots failing pages, and reports findings with suggested fixes. It
+  does not modify application code. Use when the user runs
+  /iw2-test-responsive or /test-responsive, or asks to test, audit, or check
+  mobile responsiveness, responsive layout, or how pages render on phones.
 ---
 
 # Test Responsive
 
-Audits how a web project renders on phones: it discovers the project's pages, loads each one at several mobile screen sizes, detects responsiveness and interaction problems, screenshots the failures, and reports them with concrete fixes. It reuses whatever browser-testing tool the project already has and never edits application code.
+Audits how a web project renders on phones: find its pages, load each one at several mobile widths, detect responsiveness and interaction problems, screenshot the failures, and report them with concrete fixes. Never edits application code.
 
 ## Usage
 
 ```text
-/iw2-test-responsive [url | path] [--crawl] [route ...]
+/iw2-test-responsive [url | path] [route ...]
 # or
-/test-responsive [url] [--crawl]
+/test-responsive [url] [route ...]
 ```
 
-- `url | path` — optional.
-  - a URL (e.g. `http://localhost:3000`) — test a server that is already running
-  - a path — the project root to inspect (defaults to the current directory)
-- `--crawl` — ignore file-based routes and instead crawl same-origin links from the base URL
-- `route ...` — optional explicit routes to test (e.g. `/ /pricing /login`), overriding discovery
+- `url | path` — optional. A URL tests a server that is already running; a path is the project root (defaults to the current directory).
+- `route ...` — optional explicit routes (e.g. `/ /pricing /login`), overriding discovery.
 
 ---
 
 ## Workflow
 
-### Step 1 — Inspect the project
+### Step 1 — Find the pages
 
-Run the discovery script from this skill directory:
+Read `package.json` to identify the framework, then list routes from its file conventions:
 
-```bash
-bash scripts/discover-routes.sh [path]
-```
+| Framework | Where routes live |
+|---|---|
+| Next.js (app) | `app/**/page.*` — drop `(group)` and `@slot` folders |
+| Next.js (pages) | `pages/**/*` — skip `_app`, `_document`, `_error`, `api/` |
+| SvelteKit | `src/routes/**/+page.svelte` — drop `(group)` folders |
+| Nuxt / Vue | `pages/**/*.vue` |
+| Astro | `src/pages/**/*.{astro,md,mdx}` |
+| React Router | `<Route path="...">` / route objects in `src/` |
 
-It prints a structured block: the framework, candidate routes, any existing browser-testing tool, the dev/preview command, and a guessed base URL. Read it and report, in one or two lines, what was found (framework, number of routes, existing tool).
+`index` files map to the folder's route. Routes with params (`[slug]`, `:id`, `*`) need a real value — pick one from the app's links or data, or list them under "Not tested". If no framework or routes are found, collect same-origin links from the home page instead (cap at ~20 pages).
 
-If discovery finds no routes and no framework, plan to use `--crawl` in Step 4.
+Report in one line what was found (framework, number of routes).
 
----
+### Step 2 — Get a running URL
 
-### Step 2 — Resolve the base URL
+1. Use a URL the user passed, or a dev server already responding on the framework's default port (`curl -sI`): Next/Nuxt/CRA `3000`, Vite/SvelteKit `5173`, Astro `4321`.
+2. Otherwise start the project's own `dev`/`start`/`preview` script in the background and wait until it responds. Note the port it actually binds to.
+3. If neither works, **ask** the user for a URL and stop.
 
-Pick, in order:
+Never modify the project's config to make it serve.
 
-1. A URL the user passed, or a dev server already reachable at the guessed base URL (check with a quick `curl -sI`).
-2. Otherwise start the project's own dev/preview server using the command from Step 1 (e.g. `npm run dev`), in the background, and wait until it responds. Note the port it actually binds to.
-3. If neither works, **ask** the user for a URL and stop until they answer.
+### Step 3 — Check each page on each device
 
-Never build your own server or modify the project's config to make it serve.
+Use the browser tool if available; otherwise a throwaway Playwright run (the project's install, or `npx playwright`), kept outside the repo. Test every route at:
 
----
+| Device | Viewport |
+|---|---|
+| Galaxy S8 | 360 x 740 |
+| iPhone SE | 375 x 667 |
+| iPhone 14 Pro | 393 x 852 |
+| Pixel 7 | 412 x 915 |
+| iPad Mini | 768 x 1024 |
 
-### Step 3 — Choose the testing tool (reuse first)
+Emulate mobile with touch enabled. After each page loads, check:
 
-- If the project already has **Playwright** configured (`playwright.config.*` or `@playwright/test` in `package.json`), run the audit through the project's install so versions match.
-- If the project uses **Cypress or Puppeteer only**, do not add test files to the app — run this skill's Playwright runner against the live URL instead.
-- If the project has **no** browser-testing tool, bootstrap Playwright on demand with `npx` (see the runner's header). Ask before installing anything heavier than an `npx` run.
+- **Viewport meta** — `<meta name="viewport">` exists and sets `width=device-width`.
+- **Horizontal overflow** — any visible element whose right edge passes the device width. Compare against the known device width, not `window.innerWidth`: mobile emulation can widen the layout viewport to fit overflowing content and hide the problem. Skip hidden elements (`display:none`, `visibility:hidden`, `opacity:0`) and elements whose overflow is contained by an ancestor with `overflow-x` set to `auto`, `scroll`, `hidden` or `clip` — those don't make the page scroll sideways.
+  ```js
+  const W = 375; // device width under test
+  const visible = (el) => { const s = getComputedStyle(el); return s.display !== "none" && s.visibility !== "hidden" && s.opacity !== "0"; };
+  const contained = (el) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { if (["auto", "scroll", "hidden", "clip"].includes(getComputedStyle(p).overflowX)) return true; } return false; };
+  [...document.body.querySelectorAll("*")]
+    .map((el) => [el, el.getBoundingClientRect()])
+    .filter(([el, r]) => r.width && (r.right > W + 1 || r.left < -1) && visible(el) && !contained(el))
+    .map(([el, r]) => ({ el: el.tagName + (el.id ? "#" + el.id : "") + (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : ""), overPx: Math.round(Math.max(r.right - W, -r.left)) }))
+    .sort((a, b) => b.overPx - a.overPx).slice(0, 5);
+  ```
+- **Clipped content** — elements with `scrollWidth > clientWidth` and `overflow-x: visible`.
+- **Broken images** — `img.complete && img.naturalWidth === 0`.
+- **Tap targets** — links/buttons/inputs smaller than 44 x 44 px.
+- **Mobile menu** — click the hamburger/menu toggle if present; it must reveal navigation without adding overflow.
+- **Forms** — fields must be visible and non-zero-sized.
+- **Errors** — console errors and failed (>= 400) requests on load. Some are expected on a dev server; note them rather than calling them app bugs.
 
----
+Take a full-page screenshot of every (page, device) with an issue, saved under `.iw2-responsive-report/` as `<route-slug>__<device-slug>.png` (flat, no subfolders). Route slug: `/` becomes `home`; otherwise drop the leading `/` and replace every run of non-alphanumeric characters with `-` (`/blog/post-1` → `blog-post-1`). Device slug: lowercase, spaces to `-` (`iPhone SE` → `iphone-se`). Use the same name in the report's image links.
 
-### Step 4 — Run the mobile audit
+### Step 4 — Triage
 
-Run the Playwright runner from this skill directory against the resolved base URL:
+Assign severity and keep only findings backed by a screenshot or a concrete selector + measurement.
 
-```bash
-node scripts/run-mobile-tests.mjs --base-url <url> --out .iw2-responsive-report [--routes "/,/pricing,/login"] [--crawl]
-```
+| Severity | Meaning |
+|---|---|
+| 🔴 Critical | Page fails to load, no viewport meta, or the core task is blocked on mobile. |
+| 🟠 High | Horizontal overflow, overflow after opening the menu, unreachable form. |
+| 🟡 Medium | Broken images, clipped content, console errors / failed requests, menu toggle does nothing, some form fields hidden. |
+| 🔵 Low | Tap targets under 44 x 44 px. |
 
-- Pass the routes from Step 1 via `--routes` (comma-separated). Omit `--routes` and pass `--crawl` to crawl instead.
-- The runner tests every route across the device matrix (see [references/checklist.md](references/checklist.md)), writes `results.json`, and saves a full-page screenshot for each (route, device) where an issue was found, under the `--out` directory.
-- If the runner cannot resolve Playwright, follow the install hint it prints, then re-run. Do not install Playwright into the application's `package.json`.
+Typical fixes: `max-width: 100%` on fixed-width offenders and media; `flex-wrap: wrap` on rows; `overflow-wrap: anywhere` for long strings; `width: 100%` instead of `100vw`; `overflow-x: auto` wrappers for tables; `min-height: 44px` on controls; `<meta name="viewport" content="width=device-width, initial-scale=1">`. Don't suggest `html { overflow-x: hidden }` as a fix — it hides content instead of fixing the offender.
 
----
+### Step 5 — Report
 
-### Step 5 — Triage the results
-
-Read `results.json`. For each issue, use [references/checklist.md](references/checklist.md) to assign a severity and a suggested fix. Report only verified issues — each must have a screenshot, or a concrete selector and measurement from the results. Drop anything you cannot back with evidence.
-
----
-
-### Step 6 — Report
-
-Use this format. Rank findings most severe first, group by page when a page has several. Embed the captured screenshots with their relative paths so they render inline.
+Rank findings most severe first; group by page when a page has several. Embed screenshots by relative path.
 
 ````markdown
 ## Mobile Responsiveness Report — <base url>
@@ -101,46 +115,33 @@ Use this format. Rank findings most severe first, group by page when a page has 
 
 ### Findings
 
-#### 1. 🔴 Critical — Horizontal overflow on `/pricing` (iPhone SE, 375px)
+#### 1. 🟠 High — Horizontal overflow on `/pricing` (iPhone SE, 375px)
 **Problem:** `.cards-row` overflows the viewport by 48px, forcing sideways scroll.
 ![/pricing @ iPhone SE](.iw2-responsive-report/pricing__iphone-se.png)
-**Fix:** allow the row to wrap and cap child width:
+**Fix:**
 ```css
 .cards-row { flex-wrap: wrap; }
 .cards-row > * { max-width: 100%; }
 ```
 
-#### 2. 🟡 Medium — ...
-
 ### Pages tested
 - `/` — ok
 - `/pricing` — 1 issue
-- `/login` — 2 issues
 
 ### Not tested
 - <routes skipped and why — omit if none>
 ````
 
-- Reference screenshots with the relative path under the output directory.
-- If there are no issues, say so plainly and list what was tested. Do not invent findings.
-- Suggest adding the output directory to `.gitignore`.
+If there are no issues, say so plainly and list what was tested. Suggest adding `.iw2-responsive-report/` to `.gitignore`.
 
----
+### Step 6 — Apply fixes (only when asked)
 
-### Step 7 — Apply fixes (only when asked)
-
-This skill reports by default. If the user asks you to fix the issues:
-
-- Apply the narrowest CSS/markup change that resolves each finding, matching the project's conventions.
-- Re-run Step 4 against the affected routes to confirm the issue is gone.
-- Do **not** commit. Suggest the `iw2-commit` skill if the user wants to save the changes.
+Apply the narrowest CSS/markup change per finding, matching the project's conventions, then re-check the affected routes. Do **not** commit; suggest `iw2-commit` if the user wants to save.
 
 ---
 
 ## Rules
 
-- **Never modify application code or config.** Do not add test files, dependencies, or scripts to the app. Bootstrap tooling only in this skill's directory or via `npx`.
-- **Reuse first.** Prefer the project's existing dev server and browser-testing tool over new tooling.
-- **Read-only toward the repo by default.** No commits. Report output lives under the `--out` directory.
-- **Verified findings only.** Every issue needs a screenshot or a concrete selector + measurement.
-- **Ask before** installing anything beyond an `npx` run, or when the base URL cannot be resolved.
+- **Never modify application code or config** unless the user asks for fixes (Step 6). No test files, dependencies, or scripts added to the app.
+- **Reuse first.** Prefer the project's dev server and existing Playwright over new tooling; ask before installing anything beyond an `npx` run.
+- **Verified findings only.** Every issue needs a screenshot or a concrete selector + measurement. Do not invent findings.
