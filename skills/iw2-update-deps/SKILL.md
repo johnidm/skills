@@ -40,6 +40,7 @@ Before touching anything, learn how this project manages dependencies and verifi
   - Rust — `Cargo.toml` + `Cargo.lock`
   - Go — `go.mod` + `go.sum`
   - Ruby — `Gemfile` + `Gemfile.lock`; PHP — `composer.json` + `composer.lock`
+- **Expo / React Native** — a Node project, but treat it as a special case. Detect it from an `expo` dependency and/or `app.json` / `app.config.{js,ts}` (Expo), or a `react-native` dependency with `ios/` / `android/` directories (React Native). Distinguish the two — the `npx expo …` commands below need the `expo` package and apply **only when `expo` is a dependency**. **Bare React Native** (no `expo` dependency) uses the project's own package manager, `react-native` version alignment via the [React Native Upgrade Helper](https://react-native-community.github.io/upgrade-helper/), and `pod install` in `ios/`. Also note whether native folders are **generated** (Continuous Native Generation: `ios/`/`android/` gitignored) or **committed** (possibly hand-edited) — it decides whether `npx expo prebuild` is safe. Expo projects are **SDK-version-locked**: use `npx expo install` (not plain `npm`/`yarn`/`pnpm add`) so each package resolves to the version compatible with the installed Expo SDK, and treat an SDK bump as a single coordinated upgrade rather than per-package bumps. If a dedicated Expo upgrade skill (e.g. `expo-upgrade` / `upgrading-expo`) is available, defer SDK-version bumps to it and keep this skill to within-SDK dependency updates.
 - Read project guidance that constrains upgrades: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, CI config, engine/runtime version pins.
 - Discover the quality-check commands the project actually uses (scripts in `package.json`, `Makefile`, `justfile`, `tox.ini`, `pyproject.toml`, pre-commit config, CI workflow). Record the exact commands for: **tests**, **lint**, **type check**, **format check**, and any other validators (security audit, build, migrations check).
 - If the package manager or the check commands are ambiguous, ask before proceeding.
@@ -63,6 +64,8 @@ List what can be upgraded and how far, without changing anything yet. Use the ec
 - Rust — `cargo update --dry-run` (and `cargo outdated` if available)
 - Go — `go list -u -m all`
 - Ruby — `bundle outdated`; PHP — `composer outdated`
+- Expo — `npx expo install --check` to list packages whose installed versions do not match the current SDK, and `npx expo-doctor` to surface config/dependency health issues. For an SDK upgrade, consult the [Expo Upgrade Helper](https://expo.dev/upgrade) to see the full change set.
+- Bare React Native (no `expo` dependency) — the package manager's `outdated` command, plus the [React Native Upgrade Helper](https://react-native-community.github.io/upgrade-helper/) for a `react-native` version bump.
 
 For each candidate, classify the jump as **patch**, **minor**, or **major** against the project's declared range. Separate security-driven updates (audit advisories) from routine ones. Present the list before upgrading, grouped by risk, so the user can confirm scope.
 
@@ -73,6 +76,8 @@ For each candidate, classify the jump as **patch**, **minor**, or **major** agai
 - Honor the scope and the `--major` flag from Usage. Without `--major`, keep to compatible ranges; call out held-back majors in the summary instead of forcing them.
 - Prefer upgrading in sensible groups rather than all at once when majors are involved — e.g. a framework and its ecosystem packages together, so a failure points at a clear cause.
 - Update both the manifest and the lockfile with the package manager's own commands (never hand-edit a lockfile). Keep version-range style consistent with what the project already uses.
+- **Expo:** apply updates with `npx expo install <pkg ...>`, never plain `npm`/`yarn add`, so versions stay on the SDK's compatibility matrix. When the user gave a package scope, pass only those packages; use `npx expo install --fix` (which realigns *every* package to the SDK) only for an unscoped run or an SDK bump. For an SDK bump, upgrade the SDK as one unit (`npx expo install expo@<target>` then `npx expo install --fix`) rather than bumping `react-native`, `react`, and `expo-*` modules individually. Sync native code afterward: run `npx expo prebuild` **only for CNG projects** (native folders gitignored/generated). If `ios/`/`android/` are committed, never run prebuild — it can overwrite hand-edited native code; run `pod install` in `ios/` and a native build instead.
+- **Bare React Native:** update with the project's package manager, follow the React Native Upgrade Helper diff for `react-native` bumps (applying native changes by hand), then `pod install` in `ios/`.
 - For any major upgrade, read that package's changelog / release notes / migration guide first and note the breaking changes you expect to hit.
 
 ---
@@ -86,6 +91,7 @@ Run the commands discovered in Step 1, using the project's real scripts (not ass
 - **Type check** — the configured type checker (e.g. `tsc --noEmit`, `mypy`, `pyright`).
 - **Format check** — the formatter in check mode (e.g. `prettier --check`, `ruff format --check`, `gofmt -l`).
 - **Other validators** — build, security audit, schema/migration checks, or anything else the project runs in CI.
+- **Expo / React Native** — for Expo projects, also run `npx expo-doctor` and `npx expo install --check` and report their results. A green JS test suite does not prove the app still builds: verify the native build where feasible — `npx expo prebuild` succeeds (CNG projects only), otherwise `pod install` plus an iOS/Android build (`npx react-native run-ios`/`run-android`, `xcodebuild`, or `./gradlew assembleRelease`).
 
 If a category has no configured tooling, say so explicitly rather than skipping silently. Capture actual output for each — pass/fail and the key errors.
 
