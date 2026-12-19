@@ -14,11 +14,20 @@ Built and maintained by [Johni Douglas Marangon](https://github.com/johnidm) · 
 
 <br />
 
-[Quick Start](#quick-start) · [Skills](#available-skills) · [Create a Skill](#creating-a-skill)
+[Community Favorites](#community-favorites) · [Quick Start](#quick-start) · [Skills](#available-skills) · [Create a Skill](#creating-a-skill)
 
 </div>
 
 ---
+
+## Community Favorites
+
+> Curated external agent skills and collections from the community that I genuinely enjoy using in my workflow.
+
+| Skill / Collection | Category | Author | Why I Love It |
+|---|---|---|---|
+| **[Marketing Skills](https://marketing-skills.com/)** | ![Marketing](https://img.shields.io/badge/Marketing-ec4899?style=flat-square) | [Corey Haines](https://github.com/coreyhaines31/marketingskills) | A comprehensive playbook of `SKILL.md` modules covering positioning, SEO, CRO, copywriting, and growth engineering. |
+| **[Improve Codebase Architecture](https://www.aihero.dev/skills-improve-codebase-architecture)** | ![Architecture](https://img.shields.io/badge/Architecture-6366f1?style=flat-square) | [Matt Pocock](https://www.aihero.dev) | Spots shallow modules, guides interactive architectural refactors, and outputs visual HTML + Mermaid reports to keep codebases AI-navigable. |
 
 ## Overview
 
