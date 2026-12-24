@@ -28,6 +28,7 @@ Built and maintained by [Johni Douglas Marangon](https://github.com/johnidm) · 
 |---|---|---|---|
 | **[Marketing Skills](https://marketing-skills.com/)** | ![Marketing](https://img.shields.io/badge/Marketing-ec4899?style=flat-square) | [Corey Haines](https://github.com/coreyhaines31/marketingskills) | A comprehensive playbook of `SKILL.md` modules covering positioning, SEO, CRO, copywriting, and growth engineering. |
 | **[Improve Codebase Architecture](https://www.aihero.dev/skills-improve-codebase-architecture)** | ![Architecture](https://img.shields.io/badge/Architecture-6366f1?style=flat-square) | [Matt Pocock](https://www.aihero.dev) | Spots shallow modules, guides interactive architectural refactors, and outputs visual HTML + Mermaid reports to keep codebases AI-navigable. |
+| **[Impeccable](https://impeccable.style/)** | ![Design](https://img.shields.io/badge/Design-0ea5e9?style=flat-square) | Paul Bakaus | Eliminates "AI slop" in frontend UIs with deterministic design rules, `PRODUCT.md`/`DESIGN.md` context, and targeted refinement commands like `polish` and `critique`. |
 
 ## Overview
 
