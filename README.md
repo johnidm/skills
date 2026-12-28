@@ -80,9 +80,11 @@ Restart your agent afterward so it picks up new or changed skills.
 
 ### `iw2-about-me`
 
-Provides personal context about Johni Douglas Marangon (`johnidm`) by fetching live GitHub profile data.
+Fetches live public GitHub profile data (bio, stats, organizations, and recent repositories) for a given `username`, defaulting to `johnidm` (the creator of this repository).
 
-Included as a sample skill to demonstrate how skills in this repo are structured, installed, and used.
+Included as a lightweight sample and test skill to verify how skills in this repo are installed, invoked with parameters, and run with bundled scripts.
+
+**Use when:** the user runs `/about-me`, `/iw2-about-me`, wants to test that skills and scripts work end-to-end, or asks for a GitHub profile summary.
 
 ```bash
 npx skills add johnidm/skills --skill iw2-about-me
