@@ -100,6 +100,18 @@ Audits an entire codebase with five agents working in parallel — security, acc
 npx skills add johnidm/skills --skill iw2-audit-app
 ```
 
+### `iw2-audit-framework`
+
+Identifies the frameworks used in a project, lets you select one to audit, checks its installed version against the latest stable official release, evaluates the codebase against official framework documentation and best practices while respecting the project's existing architecture and constraints, and generates a standalone, responsive HTML audit report with prioritized findings, before-and-after code examples, and official documentation links. Strictly read-only on the codebase.
+
+This skill can be used to stay tunned about framework latest updates.
+
+**Use when:** the user runs `/audit-framework`, `/iw2-audit-framework`, or asks to audit a framework, check framework best practices, verify framework version compliance, or generate a framework audit report.
+
+```bash
+npx skills add johnidm/skills --skill iw2-audit-framework
+```
+
 ### `iw2-commit`
 
 Commits the current working-tree changes as logically grouped Conventional Commits. Inspects the diff, groups changes by concern, stages explicit paths, and writes clear commit messages — without pushing or opening a PR.
