@@ -3,1568 +3,982 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("iw2-audit-framework-theme");
-        if (saved === "dark" || saved === "light") {
-          document.documentElement.setAttribute("data-theme", saved);
-        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-          document.documentElement.setAttribute("data-theme", "dark");
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d13226'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <!-- TEMPLATE: Replace {{FRAMEWORK_NAME}} and {{PROJECT_NAME}} with actual values. -->
   <title>Framework Best Practices Audit — {{FRAMEWORK_NAME}} · {{PROJECT_NAME}}</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --text-soft: #64748b;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --accent-border: #bfdbfe;
+      color-scheme: light;
+      interpolate-size: allow-keywords;
+
+      --bg: #ffffff;
+      --card: #fafafa;
+      --card-soft: #f6f6f6;
+      --border: #e5e5e5;
+      --border-strong: #949494; /* form controls: 3:1 against the page */
+
+      --text: #111111;
+      --muted: #555555;
+      --dim: #666666;
+
+      /* Red: selection, links, primary action. Never a priority. */
+      --accent: #d13226;
+      --accent-hover: #ad261c;
+      --accent-soft: #fbe3e1;
       --on-accent: #ffffff;
-      --focus: #2563eb;
-      --selection: #bfdbfe;
 
-      --critical-fg: #991b1b;
-      --critical-bg: #fef2f2;
-      --critical-border: #fecaca;
-      --critical-dot: #dc2626;
+      --critical: #9c1140;
+      --high: #a34a00;
+      --medium: #1f5f85;
+      --low: #666666;
+      --ok: #2f6b2a;
 
-      --high-fg: #9a3412;
-      --high-bg: #fff7ed;
-      --high-border: #fed7aa;
-      --high-dot: #ea580c;
+      --before-mark: #fbe3e1;
+      --after-mark: #dcefd8;
 
-      --medium-fg: #854d0e;
-      --medium-bg: #fefce8;
-      --medium-border: #fde68a;
-      --medium-dot: #ca8a04;
+      --radius: 10px;
+      --radius-sm: 7px;
+      --rail: 248px;
+      --row: 60px 104px minmax(0, 1fr) minmax(0, 168px) minmax(0, 236px) 16px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-      --low-fg: #1e40af;
-      --low-bg: #eff6ff;
-      --low-border: #bfdbfe;
-      --low-dot: #2563eb;
-
-      --ok-fg: #065f46;
-      --ok-bg: #ecfdf5;
-      --ok-border: #a7f3d0;
-      --ok-dot: #059669;
-
-      --na-fg: #475569;
-      --na-bg: #f1f5f9;
-      --na-border: #cbd5e1;
-
-      --code-bg: #0f172a;
-      --code-fg: #e2e8f0;
-      --code-header-bg: #1e293b;
-      --code-border: #334155;
-
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --sidebar-w: 256px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      /* Icons, painted in currentColor through a mask */
+      --i-critical: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M4 1h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3zm3 3v5h2V4H7zm0 6.5v2h2v-2H7z'/%3E%3C/svg%3E");
+      --i-high: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 9.5h3v5h-3zM6.5 5.5h3v9h-3zM11.5 1.5h3v13h-3z'/%3E%3C/svg%3E");
+      --i-medium: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 9.5h3v5h-3zM6.5 5.5h3v9h-3z'/%3E%3Cpath opacity='.3' d='M11.5 1.5h3v13h-3z'/%3E%3C/svg%3E");
+      --i-low: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 9.5h3v5h-3z'/%3E%3Cpath opacity='.3' d='M6.5 5.5h3v9h-3zM11.5 1.5h3v13h-3z'/%3E%3C/svg%3E");
+      --i-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
 
-    [data-theme="dark"] {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-subtle: #1e293b;
-      --border: #1f2937;
-      --border-strong: #334155;
-      --text: #f1f5f9;
-      --text-muted: #cbd5e1;
-      --text-soft: #94a3b8;
-      --accent: #60a5fa;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --accent-border: rgba(96, 165, 250, 0.35);
-      --on-accent: #0b1120;
-      --focus: #93c5fd;
-      --selection: rgba(96, 165, 250, 0.35);
-
-      --critical-fg: #fca5a5;
-      --critical-bg: rgba(220, 38, 38, 0.14);
-      --critical-border: rgba(248, 113, 113, 0.35);
-      --critical-dot: #f87171;
-
-      --high-fg: #fdba74;
-      --high-bg: rgba(234, 88, 12, 0.14);
-      --high-border: rgba(251, 146, 60, 0.35);
-      --high-dot: #fb923c;
-
-      --medium-fg: #fde047;
-      --medium-bg: rgba(202, 138, 4, 0.14);
-      --medium-border: rgba(250, 204, 21, 0.35);
-      --medium-dot: #facc15;
-
-      --low-fg: #93c5fd;
-      --low-bg: rgba(37, 99, 235, 0.16);
-      --low-border: rgba(96, 165, 250, 0.35);
-      --low-dot: #60a5fa;
-
-      --ok-fg: #6ee7b7;
-      --ok-bg: rgba(5, 150, 105, 0.15);
-      --ok-border: rgba(52, 211, 153, 0.35);
-      --ok-dot: #34d399;
-
-      --na-fg: #cbd5e1;
-      --na-bg: #1e293b;
-      --na-border: #334155;
-
-      --code-bg: #020617;
-      --code-fg: #e2e8f0;
-      --code-header-bg: #0f172a;
-      --code-border: #1e293b;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.4);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html {
+      background: var(--bg);
       scroll-behavior: smooth;
+      scrollbar-color: var(--border-strong) transparent;
       -webkit-text-size-adjust: 100%;
-      color-scheme: light;
-    }
-
-    html[data-theme="dark"] {
-      color-scheme: dark;
     }
 
     body {
       margin: 0;
-      font-family: var(--font-sans);
-      background: var(--bg);
+      font: 14px/1.6 var(--sans);
       color: var(--text);
-      line-height: 1.6;
-      font-size: 15px;
+      accent-color: var(--accent);
       caret-color: var(--accent);
     }
 
-    ::selection {
-      background: var(--selection);
-      color: var(--text);
-    }
+    h1, h2, h3, h4, p, ol, ul, dl, dd, pre { margin: 0; }
+    h1, h2, h3, h4 { line-height: 1.3; text-wrap: balance; }
+    p, li, dd, h1, h3 { overflow-wrap: anywhere; }
+
+    ::selection { background: var(--accent); color: var(--on-accent); }
 
     :focus-visible {
-      outline: 2px solid var(--focus);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+    a:hover { color: var(--accent-hover); text-decoration-thickness: 2px; }
+
+    code, pre { font-family: var(--mono); }
+    code { font-size: 0.92em; overflow-wrap: anywhere; }
+
+    button, select, input { font: inherit; color: inherit; }
 
     .skip-link {
       position: absolute;
       left: 12px;
-      top: -48px;
-      z-index: 50;
-      padding: 8px 12px;
+      top: -60px;
+      z-index: 20;
+      padding: 9px 14px;
       border-radius: var(--radius-sm);
       background: var(--accent);
       color: var(--on-accent);
       font-weight: 600;
     }
+    .skip-link:focus { top: 12px; }
 
-    .skip-link:focus {
-      top: 12px;
-    }
-
-    a {
-      color: var(--accent);
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.18em;
-    }
-
-    a:hover {
-      text-decoration-thickness: 2px;
-    }
-
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.88em;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0.18em 0.45em;
-      word-break: break-word;
-    }
-
-    pre code {
-      background: transparent;
-      border: none;
-      padding: 0;
-      word-break: normal;
-    }
-
-    /* Layout Shell */
+    /* Shell */
     .layout {
       display: grid;
-      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      grid-template-columns: var(--rail) minmax(0, 1fr);
       min-height: 100vh;
     }
 
-    /* Sidebar Navigation */
-    .sidebar {
+    .rail {
       position: sticky;
       top: 0;
       height: 100vh;
       overflow-y: auto;
-      background: var(--surface);
+      padding: 28px 16px;
+      background: var(--card);
       border-right: 1px solid var(--border);
-      padding: 24px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
     }
 
     .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand-eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-soft);
-    }
-
-    .brand-title {
+      padding: 0 12px 22px;
       font-size: 17px;
       font-weight: 700;
-      color: var(--text);
-      line-height: 1.25;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
     }
 
-    .brand-sub {
-      font-size: 13px;
-      color: var(--text-muted);
-      word-break: break-word;
-    }
-
-    .toc {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .toc-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--text-soft);
-      padding: 0 10px 6px;
-    }
+    .toc { display: grid; gap: 2px; }
 
     .toc a {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
+      gap: 10px;
+      padding: 8px 12px;
       border-radius: var(--radius-sm);
-      color: var(--text-muted);
-      font-size: 13.5px;
-      font-weight: 500;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .toc a,
-    .mobile-nav a {
+      color: var(--muted);
       text-decoration: none;
+      transition: background 0.15s, color 0.15s;
     }
-
-    .toc a:hover {
-      background: var(--surface-subtle);
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .toc a.active {
+    .toc a:hover { background: var(--card-soft); color: var(--text); }
+    .toc a[aria-current] {
       background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .toc-count {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--surface-subtle);
-      color: var(--text-soft);
-    }
-
-    .toc a.active .toc-count {
-      background: var(--accent-border);
-      color: var(--accent);
-    }
-
-    .sidebar-footer {
-      margin-top: auto;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
       color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 13px;
       font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
+    .toc-count { font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
-    .btn:hover {
-      background: var(--surface-subtle);
-    }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 12px;
-    }
-
-    /* Mobile Top Bar */
-    .mobile-bar {
-      display: none;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      gap: 10px;
-      flex-direction: column;
-    }
-
-    .mobile-bar-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .mobile-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .mobile-nav a {
-      white-space: nowrap;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 12px;
-      min-height: 36px;
-    }
-
-    .mobile-bar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    /* Main Content */
     .main {
-      max-width: 1080px;
       width: 100%;
       min-width: 0;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 32px 36px 72px;
+      padding: 36px 44px 64px;
     }
 
-    .main p,
-    .main li,
-    .callout,
-    .header-title,
-    .header-subtitle,
-    .finding-title,
-    .version-box-value,
-    .kpi-value,
-    .file-chip {
-      overflow-wrap: anywhere;
-    }
-
-    /* Report Header */
-    .report-header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px 30px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 28px;
-    }
+    /* Report header */
+    .report-header { margin-bottom: 26px; }
 
     .header-top {
       display: flex;
-      flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 14px;
+      gap: 24px;
     }
 
     .header-title {
-      margin: 0;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.022em;
       line-height: 1.2;
     }
 
     .header-subtitle {
-      margin: 6px 0 0;
-      color: var(--text-muted);
-      font-size: 15px;
+      max-width: 75ch;
+      margin-top: 6px;
+      color: var(--muted);
     }
 
-    .meta-row {
+    .meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+      gap: 4px 26px;
+      margin-top: 14px;
       font-size: 13px;
-      color: var(--text-muted);
+    }
+    .meta div { display: flex; gap: 7px; min-width: 0; }
+    .meta dt { color: var(--dim); white-space: nowrap; }
+    .meta dd { min-width: 0; }
+
+    /* Controls */
+    .btn {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 7px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      font-weight: 600;
+      font-size: 13.5px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--card-soft); }
+    .btn:active { background: var(--border); }
+
+    .btn-primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .btn-primary:hover, .btn-primary:active {
+      border-color: var(--accent-hover);
+      background: var(--accent-hover);
     }
 
-    .meta-item strong {
-      color: var(--text);
+    .field {
+      min-height: 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--card);
+      font-size: 13.5px;
+      transition: border-color 0.15s;
+    }
+    .field:hover { border-color: var(--dim); }
+
+    input.field { flex: 1 1 240px; min-width: 0; padding: 6px 12px; }
+    input.field::placeholder { color: var(--dim); opacity: 1; }
+
+    .select { position: relative; min-width: 0; color: var(--text); }
+    .select::after {
+      content: "";
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      margin-top: -7px;
+      background: var(--dim);
+      -webkit-mask: var(--i-chevron) center / contain no-repeat;
+      mask: var(--i-chevron) center / contain no-repeat;
+      pointer-events: none;
+    }
+    .select .field {
+      width: 100%;
+      max-width: 210px;
+      padding: 6px 34px 6px 12px;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+
+    /* Priority and status */
+    .prio, .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .prio::before {
+      content: "";
+      flex: none;
+      width: 14px;
+      height: 14px;
+      background: currentColor;
+      -webkit-mask: var(--icon) center / contain no-repeat;
+      mask: var(--icon) center / contain no-repeat;
+    }
+    .prio-critical { color: var(--critical); --icon: var(--i-critical); }
+    .prio-high     { color: var(--high);     --icon: var(--i-high); }
+    .prio-medium   { color: var(--medium);   --icon: var(--i-medium); }
+    .prio-low      { color: var(--low);      --icon: var(--i-low); }
+
+    .badge::before {
+      content: "";
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .badge-ok       { color: var(--ok); }
+    .badge-warn     { color: var(--high); }
+    .badge-critical { color: var(--critical); }
+    .badge-neutral  { color: var(--dim); }
+    .badge-neutral::before { background: none; border: 2px solid currentColor; }
+
+    /* Totals double as the priority filter */
+    .totals {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .total {
+      display: grid;
+      gap: 2px;
+      padding: 13px 16px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .total:hover { background: var(--card-soft); border-color: var(--border-strong); }
+    .total[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+    .total:disabled { background: none; cursor: default; }
+    .total:disabled strong { color: var(--dim); }
+    .total-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .total strong {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Findings */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .list-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .list-actions { display: flex; gap: 18px; }
+
+    .text-btn {
+      min-height: 32px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .text-btn:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 0.2em; }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      overflow: clip;
+    }
+
+    .list-head, .finding-row {
+      display: grid;
+      grid-template-columns: var(--row);
+      gap: 16px;
+      align-items: center;
+      padding: 0 18px;
+    }
+    .list-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      min-height: 38px;
+      background: var(--card-soft);
+      color: var(--muted);
+      font-size: 13px;
       font-weight: 600;
     }
 
-    /* Sections */
-    .section {
-      margin-bottom: 36px;
-      scroll-margin-top: 28px;
-    }
+    .finding { border-top: 1px solid var(--border); scroll-margin-top: 44px; }
+    .finding[hidden] { display: none; }
 
-    .section-header {
+    .finding-row {
+      min-height: 50px;
+      padding-block: 10px;
+      list-style: none;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .finding-row::-webkit-details-marker { display: none; }
+    .finding-row:hover, .finding[open] > .finding-row { background: var(--card-soft); }
+    .finding-row:focus-visible { outline-offset: -2px; border-radius: var(--radius-sm); }
+    .finding-row::after {
+      content: "";
+      width: 16px;
+      height: 16px;
+      background: var(--dim);
+      -webkit-mask: var(--i-chevron) center / contain no-repeat;
+      mask: var(--i-chevron) center / contain no-repeat;
+      transition: rotate 0.2s var(--ease);
+    }
+    .finding[open] > .finding-row::after { rotate: 180deg; }
+
+    .finding-id { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .finding-title { font-size: 14px; font-weight: 600; line-height: 1.45; text-wrap: pretty; }
+    .finding-area { color: var(--muted); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+    .finding-loc { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+
+    .finding::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 0.2s var(--ease), content-visibility 0.2s allow-discrete;
+    }
+    .finding[open]::details-content { block-size: auto; }
+
+    .finding-body { display: grid; gap: 22px; padding: 20px 18px 26px; }
+
+    .finding-facts {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      gap: 6px 22px;
+      font-size: 13px;
+      color: var(--muted);
     }
+    .finding-facts code { color: var(--text); }
 
-    .section-title {
-      margin: 0;
+    .finding-text {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 40px;
+    }
+    .finding-text h4 { margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+    .finding-text p { max-width: 70ch; color: var(--muted); }
+    .finding-text p + p { margin-top: 10px; }
+
+    .code-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .code-panel { min-width: 0; }
+    .code-panel + .code-panel { border-left: 1px solid var(--border); }
+
+    .code-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 40px;
+      padding: 0 8px 0 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .code-label-before { color: var(--critical); }
+    .code-label-after { color: var(--ok); }
+
+    .copy-btn {
+      min-height: 28px;
+      padding: 2px 9px;
+      border: 0;
+      border-radius: 5px;
+      background: none;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .copy-btn:hover { background: var(--card-soft); color: var(--text); }
+
+    .code-panel pre {
+      padding: 14px 0;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.7;
+      tab-size: 2;
+    }
+    .code-panel pre:focus-visible { outline-offset: -2px; }
+    .code-panel pre code {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      padding: 0 16px;
+      font-size: inherit;
+      overflow-wrap: normal;
+    }
+    .code-panel mark { border-radius: 3px; background: var(--before-mark); color: inherit; }
+    .code-panel + .code-panel mark { background: var(--after-mark); }
+
+    .finding-refs { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13.5px; }
+    .finding-refs span { color: var(--muted); }
+
+    .empty-state { padding: 44px 20px; border-top: 1px solid var(--border); text-align: center; }
+    .empty-state p { margin-bottom: 14px; color: var(--muted); }
+
+    /* Supporting sections */
+    .section { margin-top: 60px; scroll-margin-top: 28px; }
+    .section > h2 {
+      margin-bottom: 16px;
       font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.015em;
     }
 
-    .section-desc {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--text-soft);
-    }
+    .prose { max-width: 72ch; color: var(--muted); font-size: 15px; line-height: 1.65; }
+    .prose p + p { margin-top: 12px; }
 
-    /* Badges & Pills */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid transparent;
-      white-space: nowrap;
-      line-height: 1.4;
-    }
-
-    .badge-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
-    }
-
-    .badge-critical { color: var(--critical-fg); background: var(--critical-bg); border-color: var(--critical-border); }
-    .badge-high     { color: var(--high-fg);     background: var(--high-bg);     border-color: var(--high-border); }
-    .badge-medium   { color: var(--medium-fg);   background: var(--medium-bg);   border-color: var(--medium-border); }
-    .badge-low      { color: var(--low-fg);      background: var(--low-bg);      border-color: var(--low-border); }
-    .badge-ok       { color: var(--ok-fg);       background: var(--ok-bg);       border-color: var(--ok-border); }
-    .badge-neutral  { color: var(--na-fg);       background: var(--na-bg);       border-color: var(--na-border); }
-
-    .badge-lg {
-      padding: 5px 13px;
-      font-size: 13px;
-    }
-
-    /* Cards & Grids */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px 22px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .kpi-grid {
+    .plan-group, .area {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+      gap: 8px 32px;
+      padding: 18px;
     }
+    .plan-group + .plan-group, .area + .area { border-top: 1px solid var(--border); }
+    .plan-group h3, .area h3 { font-size: 14px; font-weight: 600; }
+    .plan-group h3 + p, .area h3 + .badge { margin-top: 4px; }
+    .plan-group h3 + p { font-size: 13px; color: var(--muted); }
 
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-      box-shadow: var(--shadow-sm);
-    }
+    .plan-list { display: grid; gap: 12px; padding-left: 20px; color: var(--muted); }
+    .plan-list li { max-width: 75ch; padding-left: 4px; }
+    .plan-list li::marker { color: var(--dim); font-variant-numeric: tabular-nums; }
+    .plan-list strong { color: var(--text); font-weight: 600; }
 
-    .kpi-label {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-soft);
-      margin-bottom: 6px;
-    }
+    .area p { max-width: 75ch; color: var(--muted); }
+    .area p + p { margin-top: 6px; font-size: 13px; color: var(--dim); }
 
-    .kpi-value {
-      font-size: 26px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .kpi-critical .kpi-value { color: var(--critical-fg); }
-    .kpi-high .kpi-value     { color: var(--high-fg); }
-    .kpi-medium .kpi-value   { color: var(--medium-fg); }
-    .kpi-low .kpi-value      { color: var(--low-fg); }
-
-    /* Framework Information */
-    .version-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    .version-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-    }
-
-    .version-box-label {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-soft);
-    }
-
-    .version-box-value {
-      font-family: var(--font-mono);
+    .versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .versions > div { padding: 18px; }
+    .versions > div + div { border-left: 1px solid var(--border); }
+    .versions dt { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .version-value {
+      margin: 3px 0 5px;
+      font-family: var(--mono);
       font-size: 22px;
-      font-weight: 700;
-      margin: 6px 0 4px;
-      color: var(--text);
-    }
-
-    .version-box-note {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .callout {
-      border-radius: var(--radius-md);
-      padding: 14px 18px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      margin-top: 14px;
-      font-size: 14px;
-    }
-
-    .callout-info {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-    }
-
-    .callout-warn {
-      background: var(--high-bg);
-      border-color: var(--high-border);
-    }
-
-    .callout-title {
-      font-weight: 700;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
-
-    /* Tables */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      margin-top: 14px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      text-align: left;
-    }
-
-    th, td {
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--surface-subtle);
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    /* Assessment Grid */
-    .assessment-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
-      gap: 14px;
-    }
-
-    .area-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .area-card-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .area-card-title {
-      margin: 0;
-      font-size: 15.5px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .area-card p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-
-    .area-meta {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      font-size: 12.5px;
-      color: var(--text-soft);
-    }
-
-    /* Findings Filters */
-    .filter-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .filter-group-label {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-soft);
-      margin-right: 4px;
-    }
-
-    .filter-pill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text-muted);
-      font-family: var(--font-sans);
-      font-size: 12.5px;
       font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      line-height: 1.35;
     }
+    .version-value .badge { font-family: var(--sans); font-size: 16px; white-space: normal; }
+    .version-note { font-size: 13px; color: var(--muted); }
 
-    .filter-pill:hover {
-      background: var(--surface-subtle);
-      color: var(--text);
-    }
+    .table-wrap { overflow-x: auto; border-top: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 11px 18px; vertical-align: top; }
+    th { background: var(--card-soft); color: var(--muted); font-size: 13px; font-weight: 600; }
+    td { border-top: 1px solid var(--border); overflow-wrap: anywhere; min-width: 110px; }
+    td:last-child { color: var(--muted); min-width: 220px; }
 
-    .filter-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--on-accent);
-    }
-
-    .filter-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .filter-select,
-    .filter-search {
-      padding: 7px 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 13px;
-    }
-
-    .filter-search {
-      flex: 1 1 220px;
-      min-width: 180px;
-    }
-
-    .filter-status {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-      color: var(--text-soft);
-    }
-
-    /* Finding Cards */
-    .findings-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .finding-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-      scroll-margin-top: 24px;
-    }
-
-    .finding-card[data-priority="critical"] { border-color: var(--critical-border); }
-    .finding-card[data-priority="high"]     { border-color: var(--high-border); }
-    .finding-card[data-priority="medium"]   { border-color: var(--medium-border); }
-    .finding-card[data-priority="low"]      { border-color: var(--low-border); }
-
-    .finding-card[hidden] {
-      display: none;
-    }
-
-    .finding-summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      user-select: none;
-    }
-
-    .finding-summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .finding-summary-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .finding-id {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-soft);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 2px 7px;
-    }
-
-    .finding-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .finding-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .finding-chevron {
-      width: 16px;
-      height: 16px;
-      color: var(--text-soft);
-      transition: transform 0.15s ease;
-      flex-shrink: 0;
-    }
-
-    .finding-card[open] .finding-chevron {
-      transform: rotate(180deg);
-    }
-
-    .finding-body {
-      padding: 0 20px 20px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .evidence-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding-top: 14px;
-    }
-
-    .file-chip {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-strong);
-      border-radius: 5px;
-      padding: 3px 8px;
-    }
-
-    .finding-block-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-soft);
-      margin-bottom: 4px;
-    }
-
-    .finding-block p {
-      margin: 0;
-      font-size: 14px;
-      color: var(--text-muted);
-    }
-
-    /* Before / After Code Comparison */
-    .code-compare {
+    .notes {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 4px;
+      gap: 24px 40px;
+      margin-top: 24px;
     }
+    .notes h3 { margin-bottom: 5px; font-size: 14px; font-weight: 600; }
+    .notes div > div { max-width: 70ch; color: var(--muted); }
 
-    .code-panel {
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+    .ref-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 40px;
+      padding: 0;
+      list-style: none;
     }
+    .ref-list a { font-weight: 600; }
+    .ref-list span { display: block; font-size: 13px; color: var(--muted); }
 
-    .code-panel-head {
-      background: var(--code-header-bg);
-      border-bottom: 1px solid var(--code-border);
-      padding: 7px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #cbd5e1;
-    }
-
-    .code-label-before { color: #fca5a5; }
-    .code-label-after  { color: #6ee7b7; }
-
-    .copy-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 4px;
-      padding: 2px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .copy-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .code-panel pre {
-      margin: 0;
-      padding: 12px 14px;
-      overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--code-fg);
-      flex: 1;
-    }
-
-    .finding-refs {
+    .report-footer {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-    }
-
-    .finding-refs-label {
-      font-weight: 600;
-      color: var(--text-soft);
-      font-size: 12px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 32px 20px;
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      color: var(--text-soft);
-      font-size: 14px;
-    }
-
-    /* Roadmap */
-    .roadmap-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-      gap: 14px;
-    }
-
-    .roadmap-group {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .roadmap-group h3 {
-      margin: 0 0 12px;
-      font-size: 15px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-
-    .roadmap-list {
-      margin: 0;
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-
-    .roadmap-list strong {
-      color: var(--text);
-    }
-
-    /* References */
-    .ref-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-      gap: 10px;
-    }
-
-    .ref-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .ref-item a {
-      font-weight: 600;
-      font-size: 13.5px;
-      word-break: break-word;
-    }
-
-    .ref-item span {
-      font-size: 12.5px;
-      color: var(--text-soft);
-    }
-
-    /* Footer */
-    .report-footer {
-      margin-top: 40px;
+      gap: 6px 24px;
+      margin-top: 64px;
       padding-top: 18px;
       border-top: 1px solid var(--border);
-      font-size: 12.5px;
-      color: var(--text-soft);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
+      font-size: 13px;
+      color: var(--dim);
     }
 
-    /* Responsive Breakpoints */
-    @media (max-width: 1024px) {
-      .layout {
-        grid-template-columns: minmax(0, 1fr);
+    /* Narrower: the rail becomes a top bar, and rows drop the area column */
+    @media (max-width: 1080px) {
+      :root { --row: 52px 92px minmax(0, 1fr) minmax(0, 220px) 16px; }
+      .list-head > :nth-child(4), .finding-area { display: none; }
+
+      .layout { display: block; }
+      .rail {
+        z-index: 10;
+        height: auto;
+        padding: 12px 0 0;
+        overflow: visible;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
       }
-      .sidebar {
-        display: none;
-      }
-      .mobile-bar {
+      .brand { padding: 0 28px 6px; font-size: 15px; }
+      .toc {
         display: flex;
-        max-width: 100%;
+        padding: 0 16px 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
       }
-      .main {
-        padding: 20px 18px 56px;
-      }
-      html {
-        scroll-padding-top: 168px;
-      }
-      .section {
-        scroll-margin-top: 168px;
-      }
-      .finding-card {
-        scroll-margin-top: 168px;
-      }
+      .toc::-webkit-scrollbar { display: none; }
+      .toc a { flex: none; min-height: 40px; }
+      .toc a:focus-visible { outline-offset: -2px; }
+      .main { padding: 28px 28px 56px; }
+      .list-head { position: static; }
+      .section, .finding { scroll-margin-top: 104px; }
     }
 
-    @media (max-width: 760px) {
-      .code-compare {
-        grid-template-columns: 1fr;
-      }
-      .report-header {
-        padding: 20px 18px;
-      }
-      .header-title {
-        font-size: 21px;
-      }
-    }
+    @media (max-width: 720px) {
+      .brand { padding-inline: 18px; }
+      .toc { padding-inline: 6px; }
+      .main { padding: 22px 18px 48px; }
+      h1 { font-size: 23px; }
+      .header-top { flex-wrap: wrap; gap: 14px; }
 
-    /* Print / PDF Styles */
-    @media print {
-      :root,
-      [data-theme="dark"] {
-        --bg: #ffffff;
-        --surface: #ffffff;
-        --surface-subtle: #f1f5f9;
-        --border: #e2e8f0;
-        --border-strong: #cbd5e1;
-        --text: #0f172a;
-        --text-muted: #475569;
-        --text-soft: #475569;
-        --accent: #1d4ed8;
-        --on-accent: #ffffff;
-        --critical-fg: #991b1b;
-        --high-fg: #9a3412;
-        --medium-fg: #854d0e;
-        --low-fg: #1e40af;
-        --ok-fg: #065f46;
-      }
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        font-size: 12.5px;
-      }
-      .skip-link,
-      .sidebar,
-      .mobile-bar,
-      .filter-bar,
-      .copy-btn,
-      .finding-chevron {
-        display: none !important;
-      }
-      .layout {
-        display: block;
-      }
-      .main {
-        max-width: 100%;
-        padding: 0;
-      }
-      .card,
-      .report-header,
-      .finding-card,
-      .area-card,
-      .roadmap-group,
-      .kpi-card,
-      .version-box {
-        box-shadow: none !important;
-        break-inside: avoid;
-      }
-      .finding-card[hidden] {
-        display: block !important;
-      }
-      .finding-card .finding-body {
-        display: flex !important;
-      }
-      .code-compare {
-        grid-template-columns: 1fr;
-      }
-      a::after {
-        content: " (" attr(href) ")";
-        font-size: 10px;
-        color: #475569;
-      }
-      a[href^="#"]::after {
-        content: "";
-      }
-    }
+      .totals { gap: 6px; }
+      .total { padding: 10px 4px; justify-items: center; text-align: center; }
+      .total .prio { font-size: 12px; }
+      .total .prio::before { display: none; }
+      .total-label { font-size: 12px; }
+      .total strong { font-size: 22px; }
 
-    @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
+      .toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar input, .toolbar .select:last-child { grid-column: 1 / -1; }
+      .select .field { max-width: none; }
+
+      .list-head { display: none; }
+      .list-head + .finding { border-top: 0; }
+      .finding-row {
+        grid-template-columns: auto minmax(0, 1fr) 16px;
+        gap: 4px 12px;
+        padding: 14px;
       }
-      *, *::before, *::after {
-        transition: none !important;
-      }
+      .finding-row .prio { order: -2; }
+      .finding-row .finding-id { order: -1; }
+      .finding-row::after { order: 0; }
+      .finding-title { order: 1; grid-column: 1 / -1; font-size: 15px; }
+      .finding-loc { order: 2; grid-column: 1 / -1; }
+      .finding-body { padding: 16px 14px 22px; }
+
+      .finding-text, .code-compare, .notes, .ref-list, .versions,
+      .plan-group, .area { grid-template-columns: minmax(0, 1fr); }
+      .code-panel + .code-panel { border-left: 0; border-top: 1px solid var(--border); }
+      .versions > div + div { border-left: 0; border-top: 1px solid var(--border); }
+      .plan-group, .area { padding: 16px 14px; }
+      .section { margin-top: 48px; }
     }
 
     @media (pointer: coarse) {
-      .btn,
-      .filter-pill,
-      .filter-select,
-      .filter-search,
-      .copy-btn,
-      .mobile-nav a {
-        min-height: 44px;
+      .btn, .field, .copy-btn, .text-btn, .toc a { min-height: 44px; }
+      .field { font-size: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after, ::details-content { transition: none !important; }
+    }
+
+    /* Print and PDF */
+    @media print {
+      :root {
+        --card: #ffffff;
+        --row: 44px 84px minmax(0, 1fr) minmax(0, 170px);
       }
+      body { font-size: 11.5px; }
+      .prio::before, .badge::before, .code-panel mark, th, .list-head {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .skip-link, .rail, .toolbar, .list-status, .copy-btn, .empty-state,
+      .report-header .btn, .finding-row::after,
+      .list-head > :nth-child(4), .finding-area { display: none !important; }
+      .layout { display: block; }
+      .main { max-width: none; padding: 0; }
+      .panel, .code-compare { overflow: visible; }
+      .list-head { position: static; }
+      .total[aria-pressed="true"] { border-color: var(--border); }
+      .finding::details-content { block-size: auto; transition: none; }
+      .finding-row, .code-panel-head, h2, h3, h4 { break-after: avoid; }
+      .code-panel, .area, .plan-list li, .ref-list li, .total { break-inside: avoid; }
+      .code-compare { grid-template-columns: minmax(0, 1fr); }
+      .code-panel + .code-panel { border-left: 0; border-top: 1px solid var(--border); }
+      .code-panel pre { overflow: visible; }
+      .code-panel pre code { width: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .section { margin-top: 30px; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 10px; color: var(--dim); overflow-wrap: anywhere; }
     }
   </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to report</a>
-  <!-- Mobile Sticky Bar -->
-  <div class="mobile-bar">
-    <div class="mobile-bar-top">
-      <div>
-        <div class="brand-eyebrow">Framework Audit Report</div>
-        <div class="brand-title">{{FRAMEWORK_NAME}} · {{PROJECT_NAME}}</div>
-      </div>
-      <div class="mobile-bar-actions">
-        <button type="button" class="btn btn-sm" data-theme-toggle>Theme</button>
-        <button type="button" class="btn btn-sm" onclick="window.print()">Print</button>
-      </div>
-    </div>
-    <nav class="mobile-nav" aria-label="Section navigation">
-      <a href="#executive-summary">Summary</a>
-      <a href="#framework-info">Framework</a>
-      <a href="#assessment">Assessment</a>
-      <a href="#findings">Findings</a>
-      <a href="#recommendations">Recommendations</a>
-      <a href="#references">References</a>
-    </nav>
-  </div>
 
   <div class="layout">
-    <!-- Desktop Sidebar -->
-    <aside class="sidebar">
-      <div class="brand">
-        <span class="brand-eyebrow">Framework Best Practices Audit</span>
-        <span class="brand-title">{{FRAMEWORK_NAME}}</span>
-        <span class="brand-sub">{{PROJECT_NAME}}</span>
-      </div>
-
+    <aside class="rail">
+      <div class="brand">{{FRAMEWORK_NAME}} audit</div>
       <nav class="toc" aria-label="Report sections">
-        <span class="toc-label">Contents</span>
-        <a href="#executive-summary" class="active"><span>Executive Summary</span></a>
-        <a href="#framework-info"><span>Framework Information</span></a>
-        <a href="#assessment"><span>Best Practices Assessment</span></a>
-        <a href="#findings"><span>Findings</span><span class="toc-count" id="toc-findings-count">0</span></a>
-        <a href="#recommendations"><span>Recommendations</span></a>
-        <a href="#references"><span>References</span></a>
+        <a href="#findings" aria-current="true">Findings <span class="toc-count" id="toc-findings-count">{{TOTAL_FINDINGS}}</span></a>
+        <a href="#recommendations">Recommendations</a>
+        <a href="#executive-summary">Summary</a>
+        <a href="#framework-info">Framework</a>
+        <a href="#assessment">Assessment</a>
+        <a href="#references">References</a>
       </nav>
-
-      <div class="sidebar-footer">
-        <button type="button" class="btn" data-theme-toggle>Switch Theme</button>
-        <button type="button" class="btn" onclick="window.print()">Print / Save PDF</button>
-      </div>
     </aside>
 
-    <!-- Main Report Body -->
-    <main class="main" id="main-content">
-      <!-- Header -->
+    <main class="main" id="main-content" tabindex="-1">
       <header class="report-header">
         <div class="header-top">
           <div>
-            <h1 class="header-title">{{FRAMEWORK_NAME}} Best Practices Audit</h1>
-            <p class="header-subtitle">{{PROJECT_NAME}} — {{ARCHITECTURE_SUMMARY}}</p>
+            <div class="header-title">
+              <h1>{{PROJECT_NAME}}</h1>
+              <!-- TEMPLATE: Use badge-ok (Aligned), badge-warn (Needs Attention), or badge-critical (Action Required) -->
+              <span class="badge badge-warn">{{OVERALL_STATUS}}</span>
+            </div>
+            <p class="header-subtitle">{{FRAMEWORK_NAME}} best practices audit. {{ARCHITECTURE_SUMMARY}}</p>
           </div>
-          <!-- TEMPLATE: Use badge-ok (Aligned), badge-medium (Needs Attention), or badge-critical (Action Required) -->
-          <span class="badge badge-lg badge-medium"><span class="badge-dot"></span>{{OVERALL_STATUS}}</span>
+          <button type="button" class="btn btn-primary" onclick="window.print()">Print report</button>
         </div>
-        <div class="meta-row">
-          <span class="meta-item"><strong>Audit Date:</strong> {{AUDIT_DATE}}</span>
-          <span class="meta-item"><strong>Installed:</strong> <code>{{INSTALLED_VERSION}}</code></span>
-          <span class="meta-item"><strong>Latest Stable:</strong> <code>{{LATEST_STABLE_VERSION}}</code></span>
-          <span class="meta-item"><strong>Scope:</strong> {{AUDIT_SCOPE}}</span>
-          <span class="meta-item"><strong>Mode:</strong> Read-only inspection</span>
-        </div>
+        <dl class="meta">
+          <div><dt>Installed</dt><dd><code>{{INSTALLED_VERSION}}</code></dd></div>
+          <div><dt>Latest stable</dt><dd><code>{{LATEST_STABLE_VERSION}}</code></dd></div>
+          <div><dt>Audited</dt><dd>{{AUDIT_DATE}}</dd></div>
+          <div><dt>Areas inspected</dt><dd>{{AREAS_AUDITED_COUNT}}</dd></div>
+          <div><dt>Scope</dt><dd>{{AUDIT_SCOPE}}</dd></div>
+          <div><dt>Mode</dt><dd>Read-only inspection</dd></div>
+        </dl>
       </header>
 
-      <!-- 1. Executive Summary -->
-      <section class="section" id="executive-summary">
-        <div class="section-header">
-          <h2 class="section-title">Executive Summary</h2>
-          <p class="section-desc">Overall framework alignment, version posture, and priority breakdown</p>
+      <!-- 1. Findings -->
+      <section id="findings" aria-label="Findings">
+        <!-- The totals are also the priority filter. -->
+        <div class="totals" role="group" aria-label="Filter by priority">
+          <button type="button" class="total" data-filter-priority="all" aria-pressed="true"><span class="total-label">Total</span><strong>{{TOTAL_FINDINGS}}</strong></button>
+          <button type="button" class="total" data-filter-priority="critical" aria-pressed="false"><span class="prio prio-critical">Critical</span><strong>{{COUNT_CRITICAL}}</strong></button>
+          <button type="button" class="total" data-filter-priority="high" aria-pressed="false"><span class="prio prio-high">High</span><strong>{{COUNT_HIGH}}</strong></button>
+          <button type="button" class="total" data-filter-priority="medium" aria-pressed="false"><span class="prio prio-medium">Medium</span><strong>{{COUNT_MEDIUM}}</strong></button>
+          <button type="button" class="total" data-filter-priority="low" aria-pressed="false"><span class="prio prio-low">Low</span><strong>{{COUNT_LOW}}</strong></button>
         </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Total Findings</div>
-            <div class="kpi-value">{{TOTAL_FINDINGS}}</div>
-            <div class="kpi-sub">{{AREAS_AUDITED_COUNT}} areas inspected</div>
+        <div class="toolbar">
+          <input type="search" id="filter-search" class="field" placeholder="Search findings, files or keywords" aria-label="Search findings" />
+          <div class="select">
+            <select id="filter-priority" class="field" aria-label="Filter by priority">
+              <option value="all">All priorities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
           </div>
-          <div class="kpi-card kpi-critical">
-            <div class="kpi-label">Critical</div>
-            <div class="kpi-value">{{COUNT_CRITICAL}}</div>
-            <div class="kpi-sub">Immediate risk</div>
-          </div>
-          <div class="kpi-card kpi-high">
-            <div class="kpi-label">High</div>
-            <div class="kpi-value">{{COUNT_HIGH}}</div>
-            <div class="kpi-sub">Address soon</div>
-          </div>
-          <div class="kpi-card kpi-medium">
-            <div class="kpi-label">Medium</div>
-            <div class="kpi-value">{{COUNT_MEDIUM}}</div>
-            <div class="kpi-sub">Recommended</div>
-          </div>
-          <div class="kpi-card kpi-low">
-            <div class="kpi-label">Low</div>
-            <div class="kpi-value">{{COUNT_LOW}}</div>
-            <div class="kpi-sub">Polish / optional</div>
-          </div>
-        </div>
-
-        <div class="card">
-          <!-- TEMPLATE: 2–4 concise paragraphs summarizing overall health, strengths, key risks, and how the project's architecture/constraints were respected. -->
-          <p>{{EXECUTIVE_SUMMARY_TEXT}}</p>
-        </div>
-      </section>
-
-      <!-- 2. Framework Information -->
-      <section class="section" id="framework-info">
-        <div class="section-header">
-          <h2 class="section-title">Framework Information</h2>
-          <p class="section-desc">Version comparison, lifecycle status, compatibility, and upgrade guidance</p>
-        </div>
-
-        <div class="version-grid">
-          <div class="version-box">
-            <div class="version-box-label">Installed Version</div>
-            <div class="version-box-value">{{INSTALLED_VERSION}}</div>
-            <div class="version-box-note">Source: <code>{{VERSION_SOURCE}}</code></div>
-          </div>
-          <div class="version-box">
-            <div class="version-box-label">Latest Stable Release</div>
-            <div class="version-box-value">{{LATEST_STABLE_VERSION}}</div>
-            <div class="version-box-note">Verified {{AUDIT_DATE}} · <a href="{{OFFICIAL_RELEASE_URL}}" target="_blank" rel="noopener noreferrer">Official release</a></div>
-          </div>
-          <div class="version-box">
-            <div class="version-box-label">Version Status</div>
-            <div style="margin: 10px 0 6px;">
-              <!-- TEMPLATE: Use badge-ok, badge-low, badge-medium, badge-high, or badge-critical -->
-              <span class="badge badge-lg badge-medium"><span class="badge-dot"></span>{{VERSION_STATUS_LABEL}}</span>
-            </div>
-            <div class="version-box-note">{{LIFECYCLE_SUPPORT_NOTE}}</div>
-          </div>
-        </div>
-
-        <!-- Runtime & Companion Compatibility Table -->
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Package / Runtime</th>
-                <th>Detected</th>
-                <th>Compatibility &amp; Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              <!-- TEMPLATE: Repeat one <tr> per runtime or key companion package -->
-              <tr>
-                <td><code>{{COMPANION_NAME}}</code></td>
-                <td><code>{{COMPANION_VERSION}}</code></td>
-                <td>{{COMPANION_NOTE}}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Project Architecture & Constraints Context -->
-        <div class="callout callout-info">
-          <div class="callout-title">Project Architecture &amp; Constraints Considered</div>
-          <div>{{ARCHITECTURE_CONSTRAINTS_TEXT}}</div>
-        </div>
-
-        <!-- Upgrade Recommendations & Deprecations -->
-        <div class="callout callout-warn">
-          <div class="callout-title">Upgrade Recommendations &amp; Deprecations</div>
-          <div>{{UPGRADE_RECOMMENDATIONS_TEXT}}</div>
-        </div>
-      </section>
-
-      <!-- 3. Best Practices Assessment -->
-      <section class="section" id="assessment">
-        <div class="section-header">
-          <h2 class="section-title">Best Practices Assessment</h2>
-          <p class="section-desc">Detailed evaluation across each inspected framework dimension</p>
-        </div>
-
-        <div class="assessment-grid">
-          <!-- TEMPLATE: Repeat one .area-card per dimension (Aligned: badge-ok, Partial: badge-medium, Needs Attention: badge-high/badge-critical, N/A: badge-neutral) -->
-          <article class="area-card">
-            <div class="area-card-head">
-              <h3 class="area-card-title">{{AREA_NAME}}</h3>
-              <span class="badge badge-ok"><span class="badge-dot"></span>{{AREA_STATUS}}</span>
-            </div>
-            <p>{{AREA_SUMMARY}}</p>
-            <div class="area-meta"><strong>Inspected:</strong> {{AREA_SCOPE}}</div>
-          </article>
-        </div>
-      </section>
-
-      <!-- 4. Findings -->
-      <section class="section" id="findings">
-        <div class="section-header">
-          <h2 class="section-title">Findings</h2>
-          <p class="section-desc">Evidence-backed issues, anti-patterns, and deviations from official guidelines</p>
-        </div>
-
-        <!-- Interactive Filter Toolbar -->
-        <div class="filter-bar">
-          <div class="filter-row" role="group" aria-label="Filter by priority">
-            <span class="filter-group-label">Priority</span>
-            <button type="button" class="filter-pill active" data-filter-priority="all" aria-pressed="true">All</button>
-            <button type="button" class="filter-pill" data-filter-priority="critical" aria-pressed="false">Critical</button>
-            <button type="button" class="filter-pill" data-filter-priority="high" aria-pressed="false">High</button>
-            <button type="button" class="filter-pill" data-filter-priority="medium" aria-pressed="false">Medium</button>
-            <button type="button" class="filter-pill" data-filter-priority="low" aria-pressed="false">Low</button>
-          </div>
-          <div class="filter-controls">
-            <select id="filter-kind" class="filter-select" aria-label="Filter by recommendation type">
+          <div class="select">
+            <select id="filter-kind" class="field" aria-label="Filter by recommendation type">
               <option value="all">All types</option>
               <option value="critical-issue">Critical Issue</option>
               <option value="best-practice">Best-Practice Recommendation</option>
               <option value="optional">Optional Improvement</option>
             </select>
-            <select id="filter-area" class="filter-select" aria-label="Filter by area">
+          </div>
+          <div class="select">
+            <select id="filter-area" class="field" aria-label="Filter by area">
               <option value="all">All areas</option>
             </select>
-            <input type="search" id="filter-search" class="filter-search" placeholder="Search findings, file paths, or keywords..." aria-label="Search findings" />
-            <button type="button" class="btn btn-sm" id="toggle-all-btn">Collapse All</button>
-            <button type="button" class="btn btn-sm" id="reset-filters-btn">Reset</button>
-          </div>
-          <div class="filter-status">
-            <span id="findings-visible-status">Showing all findings</span>
           </div>
         </div>
 
-        <div class="findings-list" id="findings-list">
-          <!-- TEMPLATE: Repeat one <details class="finding-card" open> per finding, ordered Critical -> High -> Medium -> Low.
-               - data-priority: critical | high | medium | low
-               - data-kind: critical-issue | best-practice | optional
+        <div class="list-status">
+          <span id="findings-visible-status" role="status">Showing all findings</span>
+          <div class="list-actions">
+            <button type="button" class="text-btn" id="reset-filters-btn" hidden>Clear filters</button>
+            <button type="button" class="text-btn" id="toggle-all-btn">Expand all</button>
+          </div>
+        </div>
+
+        <div class="panel" id="findings-list">
+          <div class="list-head" aria-hidden="true">
+            <span>ID</span><span>Priority</span><span>Finding</span><span>Area</span><span>Location</span>
+          </div>
+
+          <!-- TEMPLATE: Repeat one <details class="finding"> per finding, ordered Critical -> High -> Medium -> Low.
+               - Leave them closed: do not add the open attribute.
+               - id: finding-F-01, finding-F-02, ... (Recommendations link to these)
+               - data-priority: critical | high | medium | low (use the matching prio-* class and label)
+               - data-kind: critical-issue | best-practice | optional (repeat its full label in .finding-facts)
                - data-area: exact inspected area name (e.g. "Security & Framework Defaults")
+               - .finding-loc: the primary path:line. List every location in .finding-facts, one <code> each.
                - Escape all HTML inside <code> blocks (&amp;, &lt;, &gt;, &quot;).
+               - Optional: wrap the changed parts of the code in <mark> to highlight them.
                - Omit .code-compare if no code example applies to a finding. -->
-          <details class="finding-card" id="finding-F-01" data-priority="high" data-kind="best-practice" data-area="{{FINDING_AREA}}" open>
-            <summary class="finding-summary">
-              <div class="finding-summary-top">
-                <span class="finding-id">F-01</span>
-                <span class="badge badge-high"><span class="badge-dot"></span>High</span>
-                <span class="badge badge-neutral">Best-Practice Recommendation</span>
-                <span class="badge badge-neutral">{{FINDING_AREA}}</span>
-              </div>
-              <div class="finding-title-row">
-                <h3 class="finding-title">{{FINDING_TITLE}}</h3>
-                <svg class="finding-chevron" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
+          <details class="finding" id="finding-F-01" data-priority="high" data-kind="best-practice" data-area="{{FINDING_AREA}}">
+            <summary class="finding-row">
+              <span class="finding-id">F-01</span>
+              <span class="prio prio-high">High</span>
+              <h3 class="finding-title">{{FINDING_TITLE}}</h3>
+              <span class="finding-area">{{FINDING_AREA}}</span>
+              <code class="finding-loc">{{FILE_PATH_AND_LINE}}</code>
             </summary>
-
             <div class="finding-body">
-              <div class="evidence-chips">
-                <span class="file-chip">{{FILE_PATH_AND_LINE}}</span>
+              <div class="finding-facts">
+                <span>Best-Practice Recommendation</span>
+                <span>{{FINDING_AREA}}</span>
+                <code>{{FILE_PATH_AND_LINE}}</code>
               </div>
 
-              <div class="finding-block">
-                <div class="finding-block-label">What was found &amp; why it matters</div>
-                <p>{{FINDING_DETAILS}}</p>
-              </div>
-
-              <div class="finding-block">
-                <div class="finding-block-label">Recommendation</div>
-                <p>{{FINDING_RECOMMENDATION}}</p>
+              <div class="finding-text">
+                <div>
+                  <h4>What was found and why it matters</h4>
+                  <p>{{FINDING_DETAILS}}</p>
+                </div>
+                <div>
+                  <h4>Recommendation</h4>
+                  <p>{{FINDING_RECOMMENDATION}}</p>
+                </div>
               </div>
 
               <!-- TEMPLATE: Include Before / After code examples whenever applicable -->
               <div class="code-compare">
                 <div class="code-panel">
                   <div class="code-panel-head">
-                    <span class="code-label-before">Before (Current)</span>
-                    <button type="button" class="copy-btn" data-copy>Copy</button>
+                    <span class="code-label-before">Before</span>
+                    <button type="button" class="copy-btn" data-copy aria-label="Copy current code">Copy</button>
                   </div>
                   <pre><code>{{CODE_BEFORE_ESCAPED}}</code></pre>
                 </div>
                 <div class="code-panel">
                   <div class="code-panel-head">
-                    <span class="code-label-after">After (Recommended)</span>
-                    <button type="button" class="copy-btn" data-copy>Copy</button>
+                    <span class="code-label-after">After</span>
+                    <button type="button" class="copy-btn" data-copy aria-label="Copy recommended code">Copy</button>
                   </div>
                   <pre><code>{{CODE_AFTER_ESCAPED}}</code></pre>
                 </div>
               </div>
 
               <div class="finding-refs">
-                <span class="finding-refs-label">Official reference:</span>
+                <span>Official reference</span>
                 <a href="{{FINDING_REF_URL}}" target="_blank" rel="noopener noreferrer">{{FINDING_REF_TITLE}}</a>
               </div>
             </div>
           </details>
-        </div>
 
-        <div class="empty-state" id="findings-empty" hidden>
-          No findings match the current filters. Try clearing your search or resetting filters.
+          <div class="empty-state" id="findings-empty" hidden>
+            <p id="findings-empty-text">No findings match these filters.</p>
+            <button type="button" class="btn" id="empty-reset-btn">Clear filters</button>
+          </div>
         </div>
       </section>
 
-      <!-- 5. Recommendations Roadmap -->
+      <!-- 2. Recommendations -->
       <section class="section" id="recommendations">
-        <div class="section-header">
-          <h2 class="section-title">Recommendations</h2>
-          <p class="section-desc">Prioritized, actionable plan separating critical issues, best practices, and optional improvements</p>
+        <h2>Recommendations</h2>
+        <div class="panel">
+          <!-- TEMPLATE: Link back to findings via <a href="#finding-F-01">F-01</a>. Remove a group that has no actions. -->
+          <div class="plan-group">
+            <div>
+              <h3>Immediate actions</h3>
+              <p>Critical and high priority</p>
+            </div>
+            <ol class="plan-list">
+              <li><strong>{{ACTION_TITLE}}.</strong> {{ACTION_DESC}} <a href="#finding-F-01">F-01</a></li>
+            </ol>
+          </div>
+          <div class="plan-group">
+            <div>
+              <h3>Best-practice alignments</h3>
+              <p>Recommended, short term</p>
+            </div>
+            <ol class="plan-list">
+              <li><strong>{{ACTION_TITLE}}.</strong> {{ACTION_DESC}} <a href="#finding-F-01">F-01</a></li>
+            </ol>
+          </div>
+          <div class="plan-group">
+            <div>
+              <h3>Optional improvements</h3>
+              <p>Long term, not required</p>
+            </div>
+            <ol class="plan-list">
+              <li><strong>{{ACTION_TITLE}}.</strong> {{ACTION_DESC}}</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Executive Summary -->
+      <section class="section" id="executive-summary">
+        <h2>Summary</h2>
+        <div class="prose">
+          <!-- TEMPLATE: 2–4 concise paragraphs, one <p> each, summarizing overall health, strengths, key risks, and how the project's architecture/constraints were respected. -->
+          <p>{{EXECUTIVE_SUMMARY_TEXT}}</p>
+        </div>
+      </section>
+
+      <!-- 4. Framework Information -->
+      <section class="section" id="framework-info">
+        <h2>Framework</h2>
+        <div class="panel">
+          <dl class="versions">
+            <div>
+              <dt>Installed version</dt>
+              <dd class="version-value">{{INSTALLED_VERSION}}</dd>
+              <dd class="version-note">From <code>{{VERSION_SOURCE}}</code></dd>
+            </div>
+            <div>
+              <dt>Latest stable release</dt>
+              <dd class="version-value">{{LATEST_STABLE_VERSION}}</dd>
+              <dd class="version-note">Verified {{AUDIT_DATE}}, <a href="{{OFFICIAL_RELEASE_URL}}" target="_blank" rel="noopener noreferrer">official release</a></dd>
+            </div>
+            <div>
+              <dt>Version status</dt>
+              <!-- TEMPLATE: Use badge-ok (up to date), badge-warn (behind), badge-critical (EOL / unsupported), or badge-neutral (could not be verified) -->
+              <dd class="version-value"><span class="badge badge-warn">{{VERSION_STATUS_LABEL}}</span></dd>
+              <dd class="version-note">{{LIFECYCLE_SUPPORT_NOTE}}</dd>
+            </div>
+          </dl>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Package or runtime</th>
+                  <th scope="col">Detected</th>
+                  <th scope="col">Compatibility and notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- TEMPLATE: Repeat one <tr> per runtime or key companion package -->
+                <tr>
+                  <td><code>{{COMPANION_NAME}}</code></td>
+                  <td><code>{{COMPANION_VERSION}}</code></td>
+                  <td>{{COMPANION_NOTE}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div class="roadmap-grid">
-          <div class="roadmap-group">
-            <h3><span>Immediate Actions</span><span class="badge badge-critical">Critical Issues</span></h3>
-            <ol class="roadmap-list">
-              <!-- TEMPLATE: Link back to findings via <a href="#finding-F-01">F-01</a> -->
-              <li><strong>{{ACTION_TITLE}}</strong> — {{ACTION_DESC}} (<a href="#finding-F-01">F-01</a>)</li>
-            </ol>
+        <div class="notes">
+          <div>
+            <h3>Upgrade recommendations and deprecations</h3>
+            <div>{{UPGRADE_RECOMMENDATIONS_TEXT}}</div>
           </div>
-          <div class="roadmap-group">
-            <h3><span>Best-Practice Alignments</span><span class="badge badge-high">Recommended</span></h3>
-            <ol class="roadmap-list">
-              <li><strong>{{ACTION_TITLE}}</strong> — {{ACTION_DESC}} (<a href="#finding-F-01">F-01</a>)</li>
-            </ol>
+          <div>
+            <h3>Project architecture and constraints considered</h3>
+            <div>{{ARCHITECTURE_CONSTRAINTS_TEXT}}</div>
           </div>
-          <div class="roadmap-group">
-            <h3><span>Optional Improvements</span><span class="badge badge-low">Optional</span></h3>
-            <ol class="roadmap-list">
-              <li><strong>{{ACTION_TITLE}}</strong> — {{ACTION_DESC}}</li>
-            </ol>
-          </div>
+        </div>
+      </section>
+
+      <!-- 5. Best Practices Assessment -->
+      <section class="section" id="assessment">
+        <h2>Assessment</h2>
+        <div class="panel">
+          <!-- TEMPLATE: Repeat one .area per dimension (Aligned: badge-ok, Partial: badge-warn, Needs Attention: badge-critical, N/A: badge-neutral) -->
+          <article class="area">
+            <div>
+              <h3>{{AREA_NAME}}</h3>
+              <span class="badge badge-ok">{{AREA_STATUS}}</span>
+            </div>
+            <div>
+              <p>{{AREA_SUMMARY}}</p>
+              <p>Inspected: {{AREA_SCOPE}}</p>
+            </div>
+          </article>
         </div>
       </section>
 
       <!-- 6. References -->
       <section class="section" id="references">
-        <div class="section-header">
-          <h2 class="section-title">References</h2>
-          <p class="section-desc">Official framework documentation, release notes, and guidelines supporting this audit</p>
-        </div>
-
+        <h2>References</h2>
         <ul class="ref-list">
-          <!-- TEMPLATE: Repeat one .ref-item per verified official reference -->
-          <li class="ref-item">
+          <!-- TEMPLATE: Repeat one <li> per verified official reference -->
+          <li>
             <a href="{{OFFICIAL_REF_URL}}" target="_blank" rel="noopener noreferrer">{{OFFICIAL_REF_TITLE}}</a>
             <span>{{OFFICIAL_REF_DESC}}</span>
           </li>
@@ -1572,245 +986,226 @@
       </section>
 
       <footer class="report-footer">
-        <span>Generated by <strong>iw2-audit-framework</strong> · Strictly read-only inspection (no codebase files modified)</span>
-        <span>{{FRAMEWORK_NAME}} · {{AUDIT_DATE}}</span>
+        <span>Generated by iw2-audit-framework. Read-only inspection, no project files modified.</span>
+        <span>{{FRAMEWORK_NAME}}, {{AUDIT_DATE}}</span>
       </footer>
     </main>
   </div>
 
   <script>
     (function () {
-      var root = document.documentElement;
-      var storageKey = "iw2-audit-framework-theme";
-
-      function currentTheme() {
-        return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      function all(selector) {
+        return Array.prototype.slice.call(document.querySelectorAll(selector));
       }
+      function byId(id) { return document.getElementById(id); }
 
-      function syncThemeControls() {
-        var dark = currentTheme() === "dark";
-        document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-          var compact = btn.classList.contains("btn-sm");
-          btn.textContent = compact ? (dark ? "Light" : "Dark") : (dark ? "Use light theme" : "Use dark theme");
-          btn.setAttribute("aria-label", dark ? "Use light theme" : "Use dark theme");
-        });
-      }
+      var cards = all(".finding");
+      var totals = all("[data-filter-priority]");
+      var prioritySelect = byId("filter-priority");
+      var kindSelect = byId("filter-kind");
+      var areaSelect = byId("filter-area");
+      var searchInput = byId("filter-search");
+      var statusEl = byId("findings-visible-status");
+      var emptyEl = byId("findings-empty");
+      var resetBtn = byId("reset-filters-btn");
+      var emptyResetBtn = byId("empty-reset-btn");
+      var toggleAllBtn = byId("toggle-all-btn");
 
-      function applyTheme(theme) {
-        root.setAttribute("data-theme", theme);
-        syncThemeControls();
-      }
+      byId("toc-findings-count").textContent = String(cards.length);
 
-      var savedTheme = null;
-      try { savedTheme = localStorage.getItem(storageKey); } catch (e) {}
-      if (savedTheme === "dark" || savedTheme === "light") {
-        applyTheme(savedTheme);
-      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        applyTheme("dark");
-      } else {
-        applyTheme("light");
-      }
-
-      document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var next = currentTheme() === "dark" ? "light" : "dark";
-          applyTheme(next);
-          try { localStorage.setItem(storageKey, next); } catch (e) {}
-        });
+      // Area options come from the findings themselves
+      var seenAreas = Object.create(null);
+      cards.forEach(function (card) {
+        var area = card.getAttribute("data-area") || "";
+        if (!area || seenAreas[area]) return;
+        seenAreas[area] = true;
+        areaSelect.appendChild(new Option(area, area));
       });
 
-      // Findings filtering
-      var cards = Array.prototype.slice.call(document.querySelectorAll(".finding-card"));
-      var tocCount = document.getElementById("toc-findings-count");
-      if (tocCount) tocCount.textContent = String(cards.length);
+      totals.forEach(function (btn) {
+        var p = btn.getAttribute("data-filter-priority");
+        btn.disabled = p !== "all" && !cards.some(function (c) { return c.getAttribute("data-priority") === p; });
+      });
 
-      var areaSelect = document.getElementById("filter-area");
-      if (areaSelect) {
-        var seenAreas = Object.create(null);
-        cards.forEach(function (card) {
-          var area = card.getAttribute("data-area") || "";
-          if (area && !seenAreas[area]) {
-            seenAreas[area] = true;
-            var opt = document.createElement("option");
-            opt.value = area;
-            opt.textContent = area;
-            areaSelect.appendChild(opt);
-          }
-        });
+      function visibleCards() {
+        return cards.filter(function (c) { return !c.hidden; });
       }
 
-      var activePriority = "all";
-      var kindSelect = document.getElementById("filter-kind");
-      var searchInput = document.getElementById("filter-search");
-      var statusEl = document.getElementById("findings-visible-status");
-      var emptyEl = document.getElementById("findings-empty");
+      function syncToggleAll() {
+        var visible = visibleCards();
+        toggleAllBtn.hidden = visible.length === 0;
+        toggleAllBtn.textContent = visible.some(function (c) { return c.open; }) ? "Collapse all" : "Expand all";
+      }
 
       function updateFindings() {
-        var kind = kindSelect ? kindSelect.value : "all";
-        var area = areaSelect ? areaSelect.value : "all";
-        var query = searchInput ? searchInput.value.trim().toLowerCase() : "";
-        var visible = 0;
+        var priority = prioritySelect.value;
+        var kind = kindSelect.value;
+        var area = areaSelect.value;
+        var query = searchInput.value.trim().toLowerCase();
 
         cards.forEach(function (card) {
-          var p = (card.getAttribute("data-priority") || "").toLowerCase();
-          var k = (card.getAttribute("data-kind") || "").toLowerCase();
-          var a = card.getAttribute("data-area") || "";
-          var text = card.textContent.toLowerCase();
-
-          var match =
-            (activePriority === "all" || p === activePriority) &&
-            (kind === "all" || k === kind) &&
-            (area === "all" || a === area) &&
-            (!query || text.indexOf(query) !== -1);
-
-          card.hidden = !match;
-          if (match) visible += 1;
+          card.hidden = !(
+            (priority === "all" || card.getAttribute("data-priority") === priority) &&
+            (kind === "all" || card.getAttribute("data-kind") === kind) &&
+            (area === "all" || card.getAttribute("data-area") === area) &&
+            (!query || card.textContent.toLowerCase().indexOf(query) !== -1)
+          );
         });
 
-        if (statusEl) {
-          statusEl.textContent = "Showing " + visible + " of " + cards.length + " finding" + (cards.length === 1 ? "" : "s");
-        }
-        if (emptyEl) {
-          emptyEl.hidden = visible > 0;
-          emptyEl.textContent = cards.length === 0
-            ? "No findings were recorded for this audit."
-            : "No findings match the current filters. Try clearing your search or resetting filters.";
-        }
+        totals.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter-priority") === priority));
+        });
+
+        var count = visibleCards().length;
+        var filtered = priority !== "all" || kind !== "all" || area !== "all" || query !== "";
+        statusEl.textContent = "Showing " + count + " of " + cards.length + " finding" + (cards.length === 1 ? "" : "s");
+        resetBtn.hidden = !filtered;
+        emptyEl.hidden = count > 0;
+        emptyResetBtn.hidden = cards.length === 0;
+        byId("findings-empty-text").textContent = cards.length === 0
+          ? "No findings were recorded for this audit."
+          : "No findings match these filters.";
+        syncToggleAll();
       }
 
-      var priorityPills = Array.prototype.slice.call(document.querySelectorAll("[data-filter-priority]"));
-      priorityPills.forEach(function (pill) {
-        pill.addEventListener("click", function () {
-          activePriority = pill.getAttribute("data-filter-priority") || "all";
-          priorityPills.forEach(function (p) {
-            var on = p === pill;
-            p.classList.toggle("active", on);
-            p.setAttribute("aria-pressed", on ? "true" : "false");
-          });
+      function resetFilters() {
+        prioritySelect.value = kindSelect.value = areaSelect.value = "all";
+        searchInput.value = "";
+        updateFindings();
+      }
+
+      totals.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          prioritySelect.value = btn.getAttribute("data-filter-priority");
           updateFindings();
         });
       });
+      [prioritySelect, kindSelect, areaSelect].forEach(function (el) {
+        el.addEventListener("change", updateFindings);
+      });
+      searchInput.addEventListener("input", updateFindings);
+      [resetBtn, emptyResetBtn].forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          resetFilters();
+          searchInput.focus();
+        });
+      });
 
-      if (kindSelect) kindSelect.addEventListener("change", updateFindings);
-      if (areaSelect) areaSelect.addEventListener("change", updateFindings);
-      if (searchInput) searchInput.addEventListener("input", updateFindings);
+      toggleAllBtn.addEventListener("click", function () {
+        var visible = visibleCards();
+        var open = !visible.some(function (c) { return c.open; });
+        visible.forEach(function (c) { c.open = open; });
+      });
 
-      var resetBtn = document.getElementById("reset-filters-btn");
-      if (resetBtn) {
-        resetBtn.addEventListener("click", function () {
-          activePriority = "all";
-          priorityPills.forEach(function (p) {
-            var on = p.getAttribute("data-filter-priority") === "all";
-            p.classList.toggle("active", on);
-            p.setAttribute("aria-pressed", on ? "true" : "false");
+      cards.forEach(function (card) {
+        card.addEventListener("toggle", function () {
+          syncToggleAll();
+          // Code that scrolls sideways must be reachable by keyboard
+          Array.prototype.forEach.call(card.querySelectorAll("pre"), function (pre) {
+            if (pre.scrollWidth > pre.clientWidth) pre.tabIndex = 0;
+            else pre.removeAttribute("tabindex");
           });
-          if (kindSelect) kindSelect.value = "all";
-          if (areaSelect) areaSelect.value = "all";
-          if (searchInput) searchInput.value = "";
-          updateFindings();
         });
-      }
+      });
 
-      var toggleAllBtn = document.getElementById("toggle-all-btn");
-      if (toggleAllBtn) {
-        toggleAllBtn.addEventListener("click", function () {
-          var visibleCards = cards.filter(function (c) { return !c.hidden; });
-          var anyOpen = visibleCards.some(function (c) { return c.open; });
-          visibleCards.forEach(function (c) { c.open = !anyOpen; });
-          toggleAllBtn.textContent = anyOpen ? "Expand All" : "Collapse All";
-        });
+      // A link to a finding clears filters that hide it, opens it and scrolls to it
+      function revealFinding(hash) {
+        var card = /^#finding-/.test(hash) ? byId(hash.slice(1)) : null;
+        if (!card) return;
+        if (card.hidden) resetFilters();
+        card.open = true;
+        card.scrollIntoView();
       }
+      all('a[href^="#finding-"]').forEach(function (link) {
+        link.addEventListener("click", function () { revealFinding(link.getAttribute("href")); });
+      });
+      window.addEventListener("hashchange", function () { revealFinding(location.hash); });
 
       updateFindings();
+      revealFinding(location.hash);
 
+      // Print every finding, expanded, then restore the view
       window.addEventListener("beforeprint", function () {
         cards.forEach(function (card) {
           card.dataset.wasOpen = card.open ? "1" : "0";
-          card.dataset.wasHidden = card.hidden ? "1" : "0";
           card.hidden = false;
           card.open = true;
         });
       });
       window.addEventListener("afterprint", function () {
-        cards.forEach(function (card) {
-          card.open = card.dataset.wasOpen === "1";
-          card.hidden = card.dataset.wasHidden === "1";
-        });
+        cards.forEach(function (card) { card.open = card.dataset.wasOpen === "1"; });
         updateFindings();
       });
 
-      // Copy code buttons
-      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+      // Copy code
+      function fallbackCopy(value) {
+        var area = document.createElement("textarea");
+        area.value = value;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(area);
+        return ok;
+      }
+
+      all("[data-copy]").forEach(function (btn) {
+        var timer;
         btn.addEventListener("click", function () {
-          var panel = btn.closest(".code-panel");
-          var code = panel ? panel.querySelector("pre code") : null;
-          if (!code) return;
-          var text = code.textContent || "";
-          var prev = btn.textContent;
-          function showCopyState(label) {
-            btn.textContent = label;
-            setTimeout(function () { btn.textContent = prev; }, 1400);
-          }
-          function fallbackCopy(value) {
-            var area = document.createElement("textarea");
-            area.value = value;
-            area.setAttribute("readonly", "");
-            area.style.position = "fixed";
-            area.style.left = "-9999px";
-            document.body.appendChild(area);
-            area.select();
-            var ok = false;
-            try { ok = document.execCommand("copy"); } catch (e) {}
-            document.body.removeChild(area);
-            return ok;
-          }
-          function finishCopy(ok) {
-            if (!ok && code) {
-              var range = document.createRange();
-              range.selectNodeContents(code);
-              var sel = window.getSelection();
-              if (sel) {
-                sel.removeAllRanges();
-                sel.addRange(range);
-              }
+          var code = btn.closest(".code-panel").querySelector("pre code");
+          var text = code.textContent;
+          function finish(ok) {
+            if (ok) {
+              btn.focus({ preventScroll: true });
+            } else {
+              window.getSelection().selectAllChildren(code);
             }
-            showCopyState(ok ? "Copied" : "Copy failed");
+            btn.textContent = ok ? "Copied" : "Selected, press copy";
+            clearTimeout(timer);
+            timer = setTimeout(function () { btn.textContent = "Copy"; }, 1600);
           }
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () {
-              finishCopy(true);
-            }).catch(function () {
-              finishCopy(fallbackCopy(text));
-            });
+            navigator.clipboard.writeText(text).then(
+              function () { finish(true); },
+              function () { finish(fallbackCopy(text)); }
+            );
           } else {
-            finishCopy(fallbackCopy(text));
+            finish(fallbackCopy(text));
           }
         });
       });
 
-      // Active TOC link on scroll
-      var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
-      var sections = tocLinks
-        .map(function (link) {
-          var id = (link.getAttribute("href") || "").replace(/^#/, "");
-          return id ? document.getElementById(id) : null;
-        })
-        .filter(Boolean);
+      // Current section in the navigation
+      var nav = document.querySelector(".toc");
+      var links = all(".toc a");
+      var sections = links.map(function (link) { return byId(link.getAttribute("href").slice(1)); });
+      var current = 0;
+      var queued = false;
 
-      if ("IntersectionObserver" in window && sections.length) {
-        var observer = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              var id = "#" + entry.target.id;
-              tocLinks.forEach(function (link) {
-                link.classList.toggle("active", link.getAttribute("href") === id);
-              });
-            }
-          });
-        }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
-
-        sections.forEach(function (sec) { observer.observe(sec); });
+      function syncNav() {
+        queued = false;
+        var next = 0;
+        sections.forEach(function (sec, i) {
+          if (sec.getBoundingClientRect().top <= window.innerHeight * 0.3) next = i;
+        });
+        if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+          next = sections.length - 1;
+        }
+        if (next === current) return;
+        links[current].removeAttribute("aria-current");
+        links[next].setAttribute("aria-current", "true");
+        nav.scrollLeft = links[next].offsetLeft - 24;
+        current = next;
       }
+      window.addEventListener("scroll", function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(syncNav);
+      }, { passive: true });
+      syncNav();
     })();
   </script>
 </body>
