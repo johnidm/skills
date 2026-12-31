@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("iw2-audit-framework-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <!-- TEMPLATE: Replace {{FRAMEWORK_NAME}} and {{PROJECT_NAME}} with actual values. -->
   <title>Framework Best Practices Audit — {{FRAMEWORK_NAME}} · {{PROJECT_NAME}}</title>
@@ -19,6 +31,9 @@
       --accent: #2563eb;
       --accent-soft: #eff6ff;
       --accent-border: #bfdbfe;
+      --on-accent: #ffffff;
+      --focus: #2563eb;
+      --selection: #bfdbfe;
 
       --critical-fg: #991b1b;
       --critical-bg: #fef2f2;
@@ -76,6 +91,9 @@
       --accent: #60a5fa;
       --accent-soft: rgba(59, 130, 246, 0.14);
       --accent-border: rgba(96, 165, 250, 0.35);
+      --on-accent: #0b1120;
+      --focus: #93c5fd;
+      --selection: rgba(96, 165, 250, 0.35);
 
       --critical-fg: #fca5a5;
       --critical-bg: rgba(220, 38, 38, 0.14);
@@ -121,6 +139,11 @@
     html {
       scroll-behavior: smooth;
       -webkit-text-size-adjust: 100%;
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
     }
 
     body {
@@ -130,15 +153,44 @@
       color: var(--text);
       line-height: 1.6;
       font-size: 15px;
+      caret-color: var(--accent);
+    }
+
+    ::selection {
+      background: var(--selection);
+      color: var(--text);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 12px;
+      top: -48px;
+      z-index: 50;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+
+    .skip-link:focus {
+      top: 12px;
     }
 
     a {
       color: var(--accent);
-      text-decoration: none;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
     }
 
     a:hover {
-      text-decoration: underline;
+      text-decoration-thickness: 2px;
     }
 
     code {
@@ -147,7 +199,7 @@
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 4px;
-      padding: 0.12em 0.38em;
+      padding: 0.18em 0.45em;
       word-break: break-word;
     }
 
@@ -235,6 +287,11 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
 
+    .toc a,
+    .mobile-nav a {
+      text-decoration: none;
+    }
+
     .toc a:hover {
       background: var(--surface-subtle);
       color: var(--text);
@@ -318,10 +375,8 @@
 
     .mobile-nav {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      -webkit-overflow-scrolling: touch;
     }
 
     .mobile-nav a {
@@ -332,7 +387,15 @@
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 8px 12px;
+      min-height: 36px;
+    }
+
+    .mobile-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     /* Main Content */
@@ -424,7 +487,7 @@
     .section-title {
       margin: 0;
       font-size: 20px;
-      font-weight: 750;
+      font-weight: 700;
       letter-spacing: -0.015em;
     }
 
@@ -506,6 +569,7 @@
       font-weight: 800;
       line-height: 1.15;
       color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
 
     .kpi-sub {
@@ -514,10 +578,10 @@
       margin-top: 4px;
     }
 
-    .kpi-critical .kpi-value { color: var(--critical-dot); }
-    .kpi-high .kpi-value     { color: var(--high-dot); }
-    .kpi-medium .kpi-value   { color: var(--medium-dot); }
-    .kpi-low .kpi-value      { color: var(--low-dot); }
+    .kpi-critical .kpi-value { color: var(--critical-fg); }
+    .kpi-high .kpi-value     { color: var(--high-fg); }
+    .kpi-medium .kpi-value   { color: var(--medium-fg); }
+    .kpi-low .kpi-value      { color: var(--low-fg); }
 
     /* Framework Information */
     .version-grid {
@@ -710,7 +774,7 @@
     .filter-pill.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #ffffff;
+      color: var(--on-accent);
     }
 
     .filter-controls {
@@ -756,17 +820,16 @@
     .finding-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left-width: 4px;
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-sm);
       overflow: hidden;
       scroll-margin-top: 24px;
     }
 
-    .finding-card[data-priority="critical"] { border-left-color: var(--critical-dot); }
-    .finding-card[data-priority="high"]     { border-left-color: var(--high-dot); }
-    .finding-card[data-priority="medium"]   { border-left-color: var(--medium-dot); }
-    .finding-card[data-priority="low"]      { border-left-color: var(--low-dot); }
+    .finding-card[data-priority="critical"] { border-color: var(--critical-border); }
+    .finding-card[data-priority="high"]     { border-color: var(--high-border); }
+    .finding-card[data-priority="medium"]   { border-color: var(--medium-border); }
+    .finding-card[data-priority="low"]      { border-color: var(--low-border); }
 
     .finding-card[hidden] {
       display: none;
@@ -819,7 +882,8 @@
     }
 
     .finding-chevron {
-      font-size: 12px;
+      width: 16px;
+      height: 16px;
       color: var(--text-soft);
       transition: transform 0.15s ease;
       flex-shrink: 0;
@@ -1052,11 +1116,14 @@
       .main {
         padding: 20px 18px 56px;
       }
+      html {
+        scroll-padding-top: 168px;
+      }
       .section {
-        scroll-margin-top: 96px;
+        scroll-margin-top: 168px;
       }
       .finding-card {
-        scroll-margin-top: 96px;
+        scroll-margin-top: 168px;
       }
     }
 
@@ -1074,11 +1141,30 @@
 
     /* Print / PDF Styles */
     @media print {
+      :root,
+      [data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-subtle: #f1f5f9;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text: #0f172a;
+        --text-muted: #475569;
+        --text-soft: #475569;
+        --accent: #1d4ed8;
+        --on-accent: #ffffff;
+        --critical-fg: #991b1b;
+        --high-fg: #9a3412;
+        --medium-fg: #854d0e;
+        --low-fg: #1e40af;
+        --ok-fg: #065f46;
+      }
       body {
         background: #ffffff !important;
         color: #0f172a !important;
         font-size: 12.5px;
       }
+      .skip-link,
       .sidebar,
       .mobile-bar,
       .filter-bar,
@@ -1106,6 +1192,9 @@
       .finding-card[hidden] {
         display: block !important;
       }
+      .finding-card .finding-body {
+        display: flex !important;
+      }
       .code-compare {
         grid-template-columns: 1fr;
       }
@@ -1118,9 +1207,30 @@
         content: "";
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .btn,
+      .filter-pill,
+      .filter-select,
+      .filter-search,
+      .copy-btn,
+      .mobile-nav a {
+        min-height: 44px;
+      }
+    }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to report</a>
   <!-- Mobile Sticky Bar -->
   <div class="mobile-bar">
     <div class="mobile-bar-top">
@@ -1128,7 +1238,10 @@
         <div class="brand-eyebrow">Framework Audit Report</div>
         <div class="brand-title">{{FRAMEWORK_NAME}} · {{PROJECT_NAME}}</div>
       </div>
-      <button type="button" class="btn btn-sm" data-theme-toggle aria-label="Toggle color theme">Theme</button>
+      <div class="mobile-bar-actions">
+        <button type="button" class="btn btn-sm" data-theme-toggle>Theme</button>
+        <button type="button" class="btn btn-sm" onclick="window.print()">Print</button>
+      </div>
     </div>
     <nav class="mobile-nav" aria-label="Section navigation">
       <a href="#executive-summary">Summary</a>
@@ -1166,7 +1279,7 @@
     </aside>
 
     <!-- Main Report Body -->
-    <main class="main">
+    <main class="main" id="main-content">
       <!-- Header -->
       <header class="report-header">
         <div class="header-top">
@@ -1320,11 +1433,11 @@
         <div class="filter-bar">
           <div class="filter-row" role="group" aria-label="Filter by priority">
             <span class="filter-group-label">Priority</span>
-            <button type="button" class="filter-pill active" data-filter-priority="all">All</button>
-            <button type="button" class="filter-pill" data-filter-priority="critical">Critical</button>
-            <button type="button" class="filter-pill" data-filter-priority="high">High</button>
-            <button type="button" class="filter-pill" data-filter-priority="medium">Medium</button>
-            <button type="button" class="filter-pill" data-filter-priority="low">Low</button>
+            <button type="button" class="filter-pill active" data-filter-priority="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-pill" data-filter-priority="critical" aria-pressed="false">Critical</button>
+            <button type="button" class="filter-pill" data-filter-priority="high" aria-pressed="false">High</button>
+            <button type="button" class="filter-pill" data-filter-priority="medium" aria-pressed="false">Medium</button>
+            <button type="button" class="filter-pill" data-filter-priority="low" aria-pressed="false">Low</button>
           </div>
           <div class="filter-controls">
             <select id="filter-kind" class="filter-select" aria-label="Filter by recommendation type">
@@ -1362,7 +1475,7 @@
               </div>
               <div class="finding-title-row">
                 <h3 class="finding-title">{{FINDING_TITLE}}</h3>
-                <span class="finding-chevron" aria-hidden="true">&#9662;</span>
+                <svg class="finding-chevron" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </div>
             </summary>
 
@@ -1470,8 +1583,22 @@
       var root = document.documentElement;
       var storageKey = "iw2-audit-framework-theme";
 
+      function currentTheme() {
+        return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      }
+
+      function syncThemeControls() {
+        var dark = currentTheme() === "dark";
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+          var compact = btn.classList.contains("btn-sm");
+          btn.textContent = compact ? (dark ? "Light" : "Dark") : (dark ? "Use light theme" : "Use dark theme");
+          btn.setAttribute("aria-label", dark ? "Use light theme" : "Use dark theme");
+        });
+      }
+
       function applyTheme(theme) {
         root.setAttribute("data-theme", theme);
+        syncThemeControls();
       }
 
       var savedTheme = null;
@@ -1480,11 +1607,13 @@
         applyTheme(savedTheme);
       } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
         applyTheme("dark");
+      } else {
+        applyTheme("light");
       }
 
       document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          var next = currentTheme() === "dark" ? "light" : "dark";
           applyTheme(next);
           try { localStorage.setItem(storageKey, next); } catch (e) {}
         });
@@ -1542,7 +1671,10 @@
           statusEl.textContent = "Showing " + visible + " of " + cards.length + " finding" + (cards.length === 1 ? "" : "s");
         }
         if (emptyEl) {
-          emptyEl.hidden = visible > 0 || cards.length === 0;
+          emptyEl.hidden = visible > 0;
+          emptyEl.textContent = cards.length === 0
+            ? "No findings were recorded for this audit."
+            : "No findings match the current filters. Try clearing your search or resetting filters.";
         }
       }
 
@@ -1550,7 +1682,11 @@
       priorityPills.forEach(function (pill) {
         pill.addEventListener("click", function () {
           activePriority = pill.getAttribute("data-filter-priority") || "all";
-          priorityPills.forEach(function (p) { p.classList.toggle("active", p === pill); });
+          priorityPills.forEach(function (p) {
+            var on = p === pill;
+            p.classList.toggle("active", on);
+            p.setAttribute("aria-pressed", on ? "true" : "false");
+          });
           updateFindings();
         });
       });
@@ -1564,7 +1700,9 @@
         resetBtn.addEventListener("click", function () {
           activePriority = "all";
           priorityPills.forEach(function (p) {
-            p.classList.toggle("active", p.getAttribute("data-filter-priority") === "all");
+            var on = p.getAttribute("data-filter-priority") === "all";
+            p.classList.toggle("active", on);
+            p.setAttribute("aria-pressed", on ? "true" : "false");
           });
           if (kindSelect) kindSelect.value = "all";
           if (areaSelect) areaSelect.value = "all";
@@ -1585,6 +1723,22 @@
 
       updateFindings();
 
+      window.addEventListener("beforeprint", function () {
+        cards.forEach(function (card) {
+          card.dataset.wasOpen = card.open ? "1" : "0";
+          card.dataset.wasHidden = card.hidden ? "1" : "0";
+          card.hidden = false;
+          card.open = true;
+        });
+      });
+      window.addEventListener("afterprint", function () {
+        cards.forEach(function (card) {
+          card.open = card.dataset.wasOpen === "1";
+          card.hidden = card.dataset.wasHidden === "1";
+        });
+        updateFindings();
+      });
+
       // Copy code buttons
       document.querySelectorAll("[data-copy]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -1592,12 +1746,44 @@
           var code = panel ? panel.querySelector("pre code") : null;
           if (!code) return;
           var text = code.textContent || "";
+          var prev = btn.textContent;
+          function showCopyState(label) {
+            btn.textContent = label;
+            setTimeout(function () { btn.textContent = prev; }, 1400);
+          }
+          function fallbackCopy(value) {
+            var area = document.createElement("textarea");
+            area.value = value;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.left = "-9999px";
+            document.body.appendChild(area);
+            area.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(area);
+            return ok;
+          }
+          function finishCopy(ok) {
+            if (!ok && code) {
+              var range = document.createRange();
+              range.selectNodeContents(code);
+              var sel = window.getSelection();
+              if (sel) {
+                sel.removeAllRanges();
+                sel.addRange(range);
+              }
+            }
+            showCopyState(ok ? "Copied" : "Copy failed");
+          }
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(function () {
-              var prev = btn.textContent;
-              btn.textContent = "Copied";
-              setTimeout(function () { btn.textContent = prev; }, 1400);
-            }).catch(function () {});
+              finishCopy(true);
+            }).catch(function () {
+              finishCopy(fallbackCopy(text));
+            });
+          } else {
+            finishCopy(fallbackCopy(text));
           }
         });
       });
